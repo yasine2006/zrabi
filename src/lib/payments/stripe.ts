@@ -108,7 +108,7 @@ export class StripePaymentProvider implements PaymentProvider {
         price_data: {
           currency: chargeCurrency,
           unit_amount: toMinorUnits(Number(dbOrder.shippingCost)),
-          product_data: { name: "Livraison — Zarbia Atlas" },
+          product_data: { name: "Livraison — Cooperative Tanakra Atlas" },
         },
       });
     }

@@ -1,8 +1,8 @@
 {
-  "name": "zarbia-atlas",
+  "name": "cooperative-tanakra-atlas",
   "version": "0.1.0",
   "private": true,
-  "description": "Zarbia Atlas — authentic Moroccan handmade rugs, direct from the Atlas artisans.",
+  "description": "Cooperative Tanakra Atlas — authentic Moroccan handmade rugs, direct from the Atlas artisans.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",

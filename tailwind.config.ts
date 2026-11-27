@@ -10,7 +10,7 @@ const config: Config = {
   theme: {
     extend: {
       colors: {
-        // Core Zarbia Atlas palette
+        // Core Cooperative Tanakra Atlas palette
         background: "#FAF6F0", // Desert Sand
         surface: "#F3ECE1", // Wool Cream
         ink: "#2A211B", // Deep Espresso

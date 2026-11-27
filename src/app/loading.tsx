@@ -6,7 +6,7 @@ export default function Loading() {
       <div className="flex flex-col items-center gap-4 text-muted">
         <Loader2 className="h-8 w-8 animate-spin text-terracotta" />
         <p className="text-[0.72rem] uppercase tracking-[0.18em]">
-          Zarbia Atlas
+          Cooperative Tanakra Atlas
         </p>
       </div>
     </div>

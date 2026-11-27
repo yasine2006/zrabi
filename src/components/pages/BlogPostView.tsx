@@ -73,7 +73,7 @@ export function BlogPostView({ post, related }: BlogPostViewProps) {
                   {post.readingMinutes} min
                 </span>
                 <span className="h-1 w-1 rounded-full bg-line" />
-                <span>Zarbia Atlas</span>
+                <span>Cooperative Tanakra Atlas</span>
               </div>
             </div>
 

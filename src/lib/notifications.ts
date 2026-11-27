@@ -67,7 +67,7 @@ export function buildTrackingMessage(order: TrackingOrder): string {
     `Tracking number: ${order.trackingNumber}`,
     `Total: ${amount}`,
     "",
-    "Merci de votre confiance — Zarbia Atlas",
+    "Merci de votre confiance — Cooperative Tanakra Atlas",
   ]
     .filter((line): line is string => line !== null)
     .join("\n");
@@ -104,7 +104,7 @@ function buildTrackingEmail(order: TrackingOrder): {
   <body style="margin:0;padding:24px;background:#faf6f0;font-family:Arial,Helvetica,sans-serif">
     <div style="max-width:560px;margin:0 auto;background:#ffffff;border:1px solid #e4d8c8;border-radius:16px;overflow:hidden">
       <div style="padding:28px 28px 20px;border-bottom:1px solid #eee4d6">
-        <p style="margin:0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8c583a">Zarbia Atlas</p>
+        <p style="margin:0;font-size:11px;letter-spacing:0.2em;text-transform:uppercase;color:#8c583a">Cooperative Tanakra Atlas</p>
         <h1 style="margin:10px 0 0;font-size:24px;color:#2a211b">Votre commande est en route</h1>
         <p style="margin:8px 0 0;font-size:14px;color:#7a6a5c">
           Commande <strong style="color:#2a211b">${escapeHtml(order.orderNumber)}</strong>
@@ -133,7 +133,7 @@ function buildTrackingEmail(order: TrackingOrder): {
         </table>
       </div>
       <div style="padding:18px 28px;background:#f3ece1;color:#7a6a5c;font-size:12px">
-        Merci de votre confiance — Zarbia Atlas · Tapis marocains faits main
+        Merci de votre confiance — Cooperative Tanakra Atlas · Tapis marocains faits main
       </div>
     </div>
     <pre style="display:none">${escapeHtml(message)}</pre>
@@ -141,7 +141,7 @@ function buildTrackingEmail(order: TrackingOrder): {
 </html>`;
 
   return {
-    subject: `Votre commande ${order.orderNumber} est en route — Zarbia Atlas`,
+    subject: `Votre commande ${order.orderNumber} est en route — Cooperative Tanakra Atlas`,
     text: message,
     html,
   };
@@ -176,7 +176,7 @@ async function sendEmail(
     await transport.sendMail({
       from:
         process.env.SMTP_FROM ??
-        "Zarbia Atlas <hello@zarbia-atlas.ma>",
+        "Cooperative Tanakra Atlas <sbobilahcen@gmail.com>",
       to: order.email,
       subject: email.subject,
       text: email.text,

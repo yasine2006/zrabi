@@ -151,7 +151,7 @@ export function buildOtpAuthUrl(options: {
   secret: string;
   issuer?: string;
 }): string {
-  const issuer = options.issuer ?? "Zarbia Atlas";
+  const issuer = options.issuer ?? "Cooperative Tanakra Atlas";
   const label = encodeURIComponent(`${issuer}:${options.email}`);
   const params = new URLSearchParams({
     secret: normalizeBase32(options.secret),

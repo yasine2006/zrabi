@@ -52,10 +52,10 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
   const b2bWhatsAppLink = useMemo(() => {
     const text =
       locale === "ar"
-        ? "مرحباً زربية أطلس، أود الاستفسار عن الشراء بالجملة وطلبات المشاريع (B2B)."
+        ? "مرحباً تعاونية تنكرا أطلس، أود الاستفسار عن الشراء بالجملة وطلبات المشاريع (B2B)."
         : locale === "en"
-          ? "Hello Zarbia Atlas, I would like to inquire about wholesale B2B orders and hospitality projects."
-          : "Bonjour Zarbia Atlas, je souhaite me renseigner sur les commandes en gros / B2B pour un projet.";
+          ? "Hello Cooperative Tanakra Atlas, I would like to inquire about wholesale B2B orders and hospitality projects."
+          : "Bonjour Cooperative Tanakra Atlas, je souhaite me renseigner sur les commandes en gros / B2B pour un projet.";
 
     return getSupportWhatsAppLink({ locale, message: text });
   }, [locale]);
@@ -682,9 +682,9 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
 
               <p className="mt-4 max-w-xl text-sm leading-[1.8] text-white/80 sm:text-base">
                 {t(
-                  "Hôtels, riads, architectes d'intérieur, décorateurs et boutiques internationales : Zarbia Atlas tisse vos collections sur mesure en gros avec tarifs dégressifs d'atelier, accompagnement personnalisé et expédition sécurisée dans le monde entier.",
-                  "Hotels, riads, interior architects, decorators and global retailers: Zarbia Atlas crafts your bespoke bulk orders directly from the loom with volume tier pricing, direct atelier coordination and insured worldwide freight.",
-                  "فنادق، رياضات، مهندسو ديكور ومتاجر عالمية: توفر زربية أطلس خدمة الشراء بالجملة وتجهيز المشاريع بكميات كبرى، بأسعار تفضيلية من ورشات الأطلس مباشرة، مع شهادات أصالة وشحن مؤمن لجميع دول العالم.",
+                  "Hôtels, riads, architectes d'intérieur, décorateurs et boutiques internationales : Cooperative Tanakra Atlas tisse vos collections sur mesure en gros avec tarifs dégressifs d'atelier, accompagnement personnalisé et expédition sécurisée dans le monde entier.",
+                  "Hotels, riads, interior architects, decorators and global retailers: Cooperative Tanakra Atlas crafts your bespoke bulk orders directly from the loom with volume tier pricing, direct atelier coordination and insured worldwide freight.",
+                  "فنادق، رياضات، مهندسو ديكور ومتاجر عالمية: توفر تعاونية تنكرا أطلس خدمة الشراء بالجملة وتجهيز المشاريع بكميات كبرى، بأسعار تفضيلية من ورشات الأطلس مباشرة، مع شهادات أصالة وشحن مؤمن لجميع دول العالم.",
                 )}
               </p>
 

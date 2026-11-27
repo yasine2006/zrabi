@@ -38,21 +38,21 @@ const COPY: Record<
   { title: string; description: string; ogDescription: string }
 > = {
   fr: {
-    title: "Zarbia Atlas — Tapis marocains faits main",
+    title: "Cooperative Tanakra Atlas — Tapis marocains faits main",
     description:
       "Tapis marocains authentiques, tissés à la main dans le Moyen Atlas, le Haut Atlas et le Haouz. Pièces uniques, certificat d’origine et livraison internationale.",
     ogDescription:
       "Des tapis qui portent une histoire. Pièces uniques tissées main par des artisanes de l’Atlas.",
   },
   en: {
-    title: "Zarbia Atlas — Handmade Moroccan rugs",
+    title: "Cooperative Tanakra Atlas — Handmade Moroccan rugs",
     description:
       "Authentic Moroccan rugs handwoven in the Middle Atlas, High Atlas and Haouz. One-of-a-kind pieces, certificate of origin and worldwide shipping.",
     ogDescription:
       "Rugs that carry a story. One-of-a-kind pieces handwoven by the artisans of the Atlas.",
   },
   ar: {
-    title: "زربية أطلس — زرابي مغربية منسوجة يدوياً",
+    title: "تعاونية تنكرا أطلس — زرابي مغربية منسوجة يدوياً",
     description:
       "زرابي مغربية أصيلة تُنسج يدوياً في الأطلس المتوسط والأطلس الكبير والحوز. قطع فريدة، شهادة أصل، وتوصيل دولي.",
     ogDescription:
@@ -74,10 +74,10 @@ export function generateMetadata(): Metadata {
     metadataBase: new URL(BASE_URL),
     title: {
       default: copy.title,
-      template: "%s · Zarbia Atlas",
+      template: "%s · Cooperative Tanakra Atlas",
     },
     description: copy.description,
-    applicationName: "Zarbia Atlas",
+    applicationName: "Cooperative Tanakra Atlas",
     keywords: [
       "tapis marocain",
       "tapis berbère",
@@ -99,7 +99,7 @@ export function generateMetadata(): Metadata {
       alternateLocale: (["fr", "en", "ar"] as Locale[])
         .filter((item) => item !== locale)
         .map((item) => OG_LOCALE[item]),
-      siteName: "Zarbia Atlas",
+      siteName: "Cooperative Tanakra Atlas",
       url: "/",
     },
     twitter: {

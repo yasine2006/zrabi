@@ -175,10 +175,10 @@ export function CustomOrderView() {
     locale,
     message:
       locale === "ar"
-        ? "مرحباً زربية أطلس، أصمم زربية حسب الطلب وأود نصيحة."
+        ? "مرحباً تعاونية تنكرا أطلس، أصمم زربية حسب الطلب وأود نصيحة."
         : locale === "en"
-          ? "Hello Zarbia Atlas, I am designing a bespoke rug and would like some advice."
-          : "Bonjour Zarbia Atlas, je dessine un tapis sur mesure et j’aimerais un conseil.",
+          ? "Hello Cooperative Tanakra Atlas, I am designing a bespoke rug and would like some advice."
+          : "Bonjour Cooperative Tanakra Atlas, je dessine un tapis sur mesure et j’aimerais un conseil.",
   });
 
   function toggleColour(id: string) {

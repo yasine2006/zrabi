@@ -2,8 +2,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "Zarbia Atlas — Tapis marocains faits main",
-    short_name: "Zarbia Atlas",
+    name: "Cooperative Tanakra Atlas — Tapis marocains faits main",
+    short_name: "Cooperative Tanakra Atlas",
     description:
       "Tapis marocains authentiques tissés main dans l’Atlas. Pièces uniques, certificat d’origine et livraison internationale.",
     start_url: "/",

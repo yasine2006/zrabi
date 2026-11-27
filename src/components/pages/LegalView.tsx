@@ -36,7 +36,7 @@ export function LegalView({ document }: { document: LegalDocument }) {
       <section className="relative overflow-hidden border-b border-line/70 bg-ink text-white">
         <Image
           src="https://images.unsplash.com/photo-1548013146-72479768bada?auto=format&fit=crop&w=2000&q=85"
-          alt="Mentions légales Zarbia Atlas"
+          alt="Mentions légales Cooperative Tanakra Atlas"
           fill
           priority
           sizes="100vw"
@@ -147,9 +147,9 @@ export function LegalView({ document }: { document: LegalDocument }) {
           <div className="rounded-2xl border border-line bg-surface/60 p-5">
             <p className="text-sm leading-relaxed text-ink/75">
               {t(
-                "Une question sur un point précis ? Écrivez-nous à bonjour@zarbia-atlas.ma — nous répondons personnellement.",
-                "A question about a specific point? Write to bonjour@zarbia-atlas.ma — we answer personally.",
-                "هل لديك سؤال حول نقطة معينة؟ اكتب إلى bonjour@zarbia-atlas.ma — نجيب شخصياً.",
+                "Une question sur un point précis ? Écrivez-nous à sbobilahcen@gmail.com — nous répondons personnellement.",
+                "A question about a specific point? Write to sbobilahcen@gmail.com — we answer personally.",
+                "هل لديك سؤال حول نقطة معينة؟ اكتب إلى sbobilahcen@gmail.com — نجيب شخصياً.",
               )}
             </p>
             <Link

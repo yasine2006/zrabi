@@ -50,7 +50,7 @@ export function AdminLogin() {
     <main className="flex min-h-screen items-center justify-center bg-background px-5 py-12">
       <div className="w-full max-w-md">
         <div className="mb-8 text-center">
-          <p className="eyebrow-line justify-center">Zarbia Atlas</p>
+          <p className="eyebrow-line justify-center">Cooperative Tanakra Atlas</p>
           <h1 className="mt-3 text-3xl text-ink">
             {t("Administration", "Administration", "الإدارة")}
           </h1>

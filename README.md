@@ -1,4 +1,4 @@
-# Zarbia Atlas — Tapis marocains faits main
+# Cooperative Tanakra Atlas — Tapis marocains faits main
 
 Plateforme e-commerce Next.js 14 (App Router) + PostgreSQL pour la vente de tapis
 marocains artisanaux. Deux espaces : **vitrine** (client) et **back-office**
@@ -77,7 +77,7 @@ npm install
 # 3. Démarrer PostgreSQL (Docker)
 docker compose up -d db
 # Attendre que le conteneur soit "healthy" :
-docker ps --filter name=zarbia-atlas-db
+docker ps --filter name=cooperative-tanakra-atlas-db
 
 # 4. Configurer l'environnement
 cp .env.example .env
@@ -128,7 +128,7 @@ docker compose up -d --build
 | Variable | Rôle |
 |---|---|
 | `DATABASE_URL` | PostgreSQL (port 55432 par défaut) |
-| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Numéro WhatsApp (ex: 2126XXXXXXXXX) — **placeholder à remplacer** |
+| `NEXT_PUBLIC_WHATSAPP_NUMBER` | Numéro WhatsApp (ex: 212670845216) — **à renseigner en prod** |
 | `SMTP_HOST` | Vide = pas d'e-mails transactionnels |
 | `ORDER_ACCESS_SECRET` | Secret HMAC pour les liens `/order/[id]` |
 | `ADMIN_SESSION_SECRET` | Secret session admin |
@@ -308,7 +308,7 @@ npm run admin:code     # Code TOTP (si 2FA réactivé)
 **La base ne démarre pas:**
 ```bash
 docker compose up -d
-docker ps   # vérifier zarbia-atlas-db
+docker ps   # vérifier cooperative-tanakra-atlas-db
 ```
 
 **Port 3000 occupé:**
@@ -340,4 +340,4 @@ npm run db:seed
 
 ---
 
-*Zarbia Atlas — Des tapis qui portent une histoire.* 🧶
+*Cooperative Tanakra Atlas — Des tapis qui portent une histoire.* 🧶

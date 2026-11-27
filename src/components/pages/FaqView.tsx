@@ -255,10 +255,10 @@ export function FaqView() {
     locale,
     message:
       locale === "ar"
-        ? "مرحباً زربية أطلس، لدي سؤال غير موجود في الأسئلة الشائعة."
+        ? "مرحباً تعاونية تنكرا أطلس، لدي سؤال غير موجود في الأسئلة الشائعة."
         : locale === "en"
-          ? "Hello Zarbia Atlas, I have a question that is not in the FAQ."
-          : "Bonjour Zarbia Atlas, j’ai une question qui n’est pas dans la FAQ.",
+          ? "Hello Cooperative Tanakra Atlas, I have a question that is not in the FAQ."
+          : "Bonjour Cooperative Tanakra Atlas, j’ai une question qui n’est pas dans la FAQ.",
   });
 
   const filtered = useMemo(() => {

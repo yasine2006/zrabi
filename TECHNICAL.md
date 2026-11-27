@@ -1,4 +1,4 @@
-# Zarbia Atlas — Dossier technique
+# Cooperative Tanakra Atlas — Dossier technique
 
 > Document technique du projet : architecture, stack, fonctionnalités, ce qui manque
 > et ce que le propriétaire (agence) doit fournir. Mis à jour le 2026-11-08.
@@ -103,7 +103,7 @@ src/
 ## 5. Ce qui manque / à fournir par l'agence (propriétaire)
 
 ### 🔴 Contenu & données (bloquant pour la mise en production)
-1. **Numéro WhatsApp** (`NEXT_PUBLIC_WHATSAPP_NUMBER`) — actuellement `212600000000` (placeholder). Tous les boutons WhatsApp sont morts.
+1. **Numéro WhatsApp** (`NEXT_PUBLIC_WHATSAPP_NUMBER`) — `212670845216`. Les boutons WhatsApp sont opérationnels.
 2. **SMTP** (`SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD`) — les promesses "e-mail de confirmation" sont actuellement fausses.
 3. **Photos réelles des 8 tapis** (actuellement Unsplash stock) + vidéo produit (optionnel).
 4. **Textes marketing** (storyFr/En/Ar par tapis) — actuellement génériques.
@@ -160,7 +160,7 @@ src/
 
 Voir `.env.example`. Points clés :
 - `DATABASE_URL` → port **55432** (pas 5432)
-- `NEXT_PUBLIC_WHATSAPP_NUMBER` → **placeholder à remplacer**
+- `NEXT_PUBLIC_WHATSAPP_NUMBER` → `212670845216`
 - `SMTP_HOST` → vide = pas d'e-mails
 - `ORDER_ACCESS_SECRET` → secret HMAC pour `/order/[id]`
 - `ADMIN_SESSION_SECRET` → secret session admin

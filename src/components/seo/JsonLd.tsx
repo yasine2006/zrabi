@@ -18,7 +18,7 @@ export function organizationJsonLd(baseUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "Organization",
-    name: "Zarbia Atlas",
+    name: "Cooperative Tanakra Atlas",
     url: baseUrl,
     logo: `${baseUrl}/icon.svg`,
     description:
@@ -32,7 +32,7 @@ export function organizationJsonLd(baseUrl: string) {
     contactPoint: {
       "@type": "ContactPoint",
       contactType: "customer service",
-      email: "bonjour@zarbia-atlas.ma",
+      email: "sbobilahcen@gmail.com",
       availableLanguage: ["French", "English", "Arabic"],
     },
   };
@@ -42,7 +42,7 @@ export function websiteJsonLd(baseUrl: string) {
   return {
     "@context": "https://schema.org",
     "@type": "WebSite",
-    name: "Zarbia Atlas",
+    name: "Cooperative Tanakra Atlas",
     url: baseUrl,
     inLanguage: ["fr", "en", "ar"],
   };

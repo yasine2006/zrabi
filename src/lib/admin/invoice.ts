@@ -166,7 +166,7 @@ export async function buildInvoicePdf(
   let y = PAGE_HEIGHT - MARGIN;
 
   // Header -----------------------------------------------------------------
-  page.drawText("ZARBIA ATLAS", {
+  page.drawText("COOPERATIVE TANAKRA ATLAS", {
     x: MARGIN,
     y,
     size: 20,
@@ -441,7 +441,7 @@ export async function buildInvoicePdf(
     { x: MARGIN, y: 54, size: 8.5, font, color: MUTED },
   );
   page.drawText(
-    "Zarbia Atlas · Marrakech, Maroc · hello@zarbia-atlas.ma · zarbia-atlas.ma",
+    "Cooperative Tanakra Atlas · Marrakech, Maroc · sbobilahcen@gmail.com · zarbia-atlas.ma",
     { x: MARGIN, y: 40, size: 8, font, color: MUTED },
   );
 

@@ -48,7 +48,7 @@ const MIDDLE_EAST_COUNTRY_CODES = new Set([
 
 /**
  * Map an ISO 3166-1 alpha-2 country code to a shipping zone.
- * Returns null for destinations Zarbia Atlas does not ship to yet.
+ * Returns null for destinations Cooperative Tanakra Atlas does not ship to yet.
  */
 export function resolveShippingZone(
   countryCode: string,

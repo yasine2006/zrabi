@@ -11,10 +11,10 @@ export function Footer() {
     locale,
     message:
       locale === "ar"
-        ? "مرحباً زربية أطلس، أود معرفة المزيد عن زرابيكم."
+        ? "مرحباً تعاونية تنكرا أطلس، أود معرفة المزيد عن زرابيكم."
         : locale === "en"
-          ? "Hello Zarbia Atlas, I would like to know more about your rugs."
-          : "Bonjour Zarbia Atlas, je souhaite en savoir plus sur vos tapis.",
+          ? "Hello Cooperative Tanakra Atlas, I would like to know more about your rugs."
+          : "Bonjour Cooperative Tanakra Atlas, je souhaite en savoir plus sur vos tapis.",
   });
 
   return (
@@ -42,7 +42,7 @@ export function Footer() {
               </span>
               <span className="leading-none">
                 <span className="block font-serif text-2xl font-semibold">
-                  Zarbia
+                  Cooperative Tanakra
                 </span>
                 <span className="mt-0.5 block text-[0.57rem] font-semibold uppercase tracking-[0.42em] text-muted">
                   Atlas
@@ -94,7 +94,7 @@ export function Footer() {
 
           <div>
             <h3 className="text-[0.68rem] font-bold uppercase tracking-[0.22em] text-ink/60">
-              {t("La maison", "The house", "عن زربية أطلس")}
+              {t("La maison", "The house", "عن تعاونية تنكرا أطلس")}
             </h3>
             <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
               {[
@@ -145,18 +145,18 @@ export function Footer() {
               </li>
               <li>
                 <a
-                  href="mailto:bonjour@zarbia-atlas.ma"
+                  href="mailto:sbobilahcen@gmail.com"
                   className="flex gap-2.5 transition hover:text-terracotta"
                 >
                   <Mail className="mt-0.5 h-4 w-4 shrink-0 text-terracotta" />
-                  bonjour@zarbia-atlas.ma
+                  sbobilahcen@gmail.com
                 </a>
               </li>
             </ul>
 
             <div className="mt-5 flex items-center gap-3">
               <a
-                href="https://www.instagram.com/zarbia.atlas"
+                href="https://www.instagram.com/Azagharrug"
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label="Instagram"
@@ -204,7 +204,7 @@ export function Footer() {
 
         <div className="mt-14 flex flex-col gap-3 border-t border-line/70 pt-7 text-[0.68rem] text-muted sm:flex-row sm:items-center sm:justify-between">
           <p>
-            © {new Date().getFullYear()} Zarbia Atlas.{" "}
+            © {new Date().getFullYear()} Cooperative Tanakra Atlas.{" "}
             {t(
               "Tissé avec soin, entre l’Atlas et vous.",
               "Woven with care, between the Atlas and you.",

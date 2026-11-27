@@ -2,7 +2,7 @@ import { ImageResponse } from "next/og";
 
 export const runtime = "edge";
 export const alt =
-  "Zarbia Atlas — tapis marocains faits main, pièces uniques tissées dans l’Atlas";
+  "Cooperative Tanakra Atlas — tapis marocains faits main, pièces uniques tissées dans l’Atlas";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -64,7 +64,7 @@ export default function OpengraphImage() {
               fontFamily: "serif",
             }}
           >
-            Z
+            T
           </div>
           <div
             style={{
@@ -76,7 +76,7 @@ export default function OpengraphImage() {
               color: "rgba(250,246,240,0.75)",
             }}
           >
-            <span>Zarbia Atlas</span>
+            <span>Cooperative Tanakra Atlas</span>
             <span style={{ fontSize: 12, letterSpacing: 4, color: "#B08D57" }}>
               Aït Bouguemez · Maroc
             </span>

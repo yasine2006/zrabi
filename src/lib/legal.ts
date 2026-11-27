@@ -33,9 +33,9 @@ export interface LegalDocument {
 }
 
 const CONTACT = {
-  fr: "bonjour@zarbia-atlas.ma",
-  en: "bonjour@zarbia-atlas.ma",
-  ar: "bonjour@zarbia-atlas.ma",
+  fr: "sbobilahcen@gmail.com",
+  en: "sbobilahcen@gmail.com",
+  ar: "sbobilahcen@gmail.com",
 } as const;
 
 export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
@@ -61,15 +61,15 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
         paragraphs: [
           {
             fr: [
-              "Zarbia Atlas vend des tapis marocains tissés main, des pièces uniques et des commandes sur mesure. L’atelier est situé à Aït Bouguemez, Moyen Atlas, Maroc.",
+              "Cooperative Tanakra Atlas vend des tapis marocains tissés main, des pièces uniques et des commandes sur mesure. L’atelier est situé à Aït Bouguemez, Moyen Atlas, Maroc.",
               "Les mentions d’immatriculation (identifiant commun de l’entreprise, registre de commerce) figurent sur la facture transmise avec chaque commande et sont communiquées sur simple demande à l’adresse de contact.",
             ],
             en: [
-              "Zarbia Atlas sells handmade Moroccan rugs, one-of-a-kind pieces and bespoke commissions. The atelier is located in Aït Bouguemez, Middle Atlas, Morocco.",
+              "Cooperative Tanakra Atlas sells handmade Moroccan rugs, one-of-a-kind pieces and bespoke commissions. The atelier is located in Aït Bouguemez, Middle Atlas, Morocco.",
               "Company registration details (common enterprise identifier, trade register) appear on the invoice sent with every order and are provided on request at the contact address.",
             ],
             ar: [
-              "تبيع زربية أطلس زرابي مغربية منسوجة يدوياً وقطعاً فريدة وطلبات حسب الطلب. تقع الورشة في آيت بوكماز، الأطلس المتوسط، المغرب.",
+              "تبيع تعاونية تنكرا أطلس زرابي مغربية منسوجة يدوياً وقطعاً فريدة وطلبات حسب الطلب. تقع الورشة في آيت بوكماز، الأطلس المتوسط، المغرب.",
               "ترد بيانات التسجيل القانوني (المعرّف المشترك للمقاولة والسجل التجاري) في الفاتورة المرفقة بكل طلب، وتُقدَّم عند الطلب عبر عنوان التواصل.",
             ],
           },
@@ -266,15 +266,15 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
         paragraphs: [
           {
             fr: [
-              "Vos données sont accessibles à l’équipe Zarbia Atlas et aux prestataires strictement nécessaires : transporteur, plateforme de paiement, hébergeur et service d’e-mail. Ils n’utilisent ces données que pour exécuter leur mission.",
+              "Vos données sont accessibles à l’équipe Cooperative Tanakra Atlas et aux prestataires strictement nécessaires : transporteur, plateforme de paiement, hébergeur et service d’e-mail. Ils n’utilisent ces données que pour exécuter leur mission.",
               "Certains prestataires peuvent être situés hors du Maroc. Le cas échéant, le transfert s’appuie sur des garanties contractuelles appropriées.",
             ],
             en: [
-              "Your data is accessible to the Zarbia Atlas team and the providers strictly required to fulfil the order: carrier, payment platform, hosting provider and e-mail service. They use it only for that purpose.",
+              "Your data is accessible to the Cooperative Tanakra Atlas team and the providers strictly required to fulfil the order: carrier, payment platform, hosting provider and e-mail service. They use it only for that purpose.",
               "Some providers may be located outside Morocco. Where applicable, transfers rely on appropriate contractual safeguards.",
             ],
             ar: [
-              "تكون بياناتك متاحة لفريق زربية أطلس وللمزوّدين اللازمين فقط: الناقل، منصة الدفع، مستضيف الموقع وخدمة البريد. ولا يستعملونها إلا لهذا الغرض.",
+              "تكون بياناتك متاحة لفريق تعاونية تنكرا أطلس وللمزوّدين اللازمين فقط: الناقل، منصة الدفع، مستضيف الموقع وخدمة البريد. ولا يستعملونها إلا لهذا الغرض.",
               "قد يوجد بعض المزوّدين خارج المغرب. في هذه الحالة يعتمد النقل على ضمانات تعاقدية مناسبة.",
             ],
           },
@@ -472,15 +472,15 @@ export const LEGAL_DOCUMENTS: Record<LegalSlug, LegalDocument> = {
         paragraphs: [
           {
             fr: [
-              "Zarbia Atlas — atelier de tissage, Aït Bouguemez, Moyen Atlas, Maroc. Contact : bonjour@zarbia-atlas.ma.",
+              "Cooperative Tanakra Atlas — atelier de tissage, Aït Bouguemez, Moyen Atlas, Maroc. Contact : sbobilahcen@gmail.com.",
               "Les identifiants légaux (ICE, registre de commerce, identifiant fiscal) sont indiqués sur la facture et communiqués sur demande écrite.",
             ],
             en: [
-              "Zarbia Atlas — weaving atelier, Aït Bouguemez, Middle Atlas, Morocco. Contact: bonjour@zarbia-atlas.ma.",
+              "Cooperative Tanakra Atlas — weaving atelier, Aït Bouguemez, Middle Atlas, Morocco. Contact: sbobilahcen@gmail.com.",
               "Legal identifiers (ICE, trade register, tax identifier) are printed on the invoice and provided on written request.",
             ],
             ar: [
-              "زربية أطلس — ورشة نسج، آيت بوكماز، الأطلس المتوسط، المغرب. التواصل: bonjour@zarbia-atlas.ma.",
+              "تعاونية تنكرا أطلس — ورشة نسج، آيت بوكماز، الأطلس المتوسط، المغرب. التواصل: sbobilahcen@gmail.com.",
               "المعرّفات القانونية (ICE، السجل التجاري، المعرّف الضريبي) مطبوعة على الفاتورة وتُقدَّم بطلب كتابي.",
             ],
           },

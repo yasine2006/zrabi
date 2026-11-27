@@ -62,7 +62,7 @@ export function Navbar() {
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-3"
-          aria-label={t("Zarbia Atlas — accueil", "Zarbia Atlas — home", "زربية أطلس — الرئيسية")}
+          aria-label={t("Cooperative Tanakra Atlas — accueil", "Cooperative Tanakra Atlas — home", "تعاونية تنكرا أطلس — الرئيسية")}
         >
           <span className="relative grid h-10 w-10 place-items-center rounded-full border border-terracotta/25 bg-surface text-terracotta transition group-hover:border-terracotta/60">
             <svg
@@ -87,7 +87,7 @@ export function Navbar() {
           </span>
           <span className="leading-none">
             <span className="block font-serif text-[1.45rem] font-semibold tracking-[0.02em] text-ink">
-              Zarbia
+              Cooperative Tanakra
             </span>
             <span className="mt-0.5 block text-[0.57rem] font-semibold uppercase tracking-[0.42em] text-muted">
               Atlas

@@ -9,17 +9,17 @@ const STORY_META: Record<string, { title: string; description: string }> = {
   fr: {
     title: "Notre histoire — des tapis, des noms, des villages",
     description:
-      "Zarbia Atlas travaille directement avec les artisanes du Moyen Atlas. Découvrez nos ateliers, notre méthode de sourcing et les femmes qui nouent chaque pièce.",
+      "Cooperative Tanakra Atlas travaille directement avec les artisanes du Moyen Atlas. Découvrez nos ateliers, notre méthode de sourcing et les femmes qui nouent chaque pièce.",
   },
   en: {
     title: "Our story — rugs, names, villages",
     description:
-      "Zarbia Atlas works directly with the artisans of the Middle Atlas. Discover our workshops, sourcing method and the women who knot each piece.",
+      "Cooperative Tanakra Atlas works directly with the artisans of the Middle Atlas. Discover our workshops, sourcing method and the women who knot each piece.",
   },
   ar: {
     title: "قصتنا — زرابي، أسماء، قرى",
     description:
-      "تعمل زربية أطلس مباشرة مع حرفيات الأطلس المتوسط. اكتشف ورشنا وطريقة التوريد والنساء اللواتي يعقدن كل قطعة.",
+      "تعمل تعاونية تنكرا أطلس مباشرة مع حرفيات الأطلس المتوسط. اكتشف ورشنا وطريقة التوريد والنساء اللواتي يعقدن كل قطعة.",
   },
 };
 

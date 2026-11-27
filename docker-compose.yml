@@ -27,7 +27,7 @@ services:
     environment:
       DATABASE_URL: postgres://zarbia:zarbia_pass@db:5432/zarbia_atlas
       NEXT_PUBLIC_APP_URL: http://localhost:3000
-      NEXT_PUBLIC_WHATSAPP_NUMBER: "212600000000"
+      NEXT_PUBLIC_WHATSAPP_NUMBER: "212670845216"
       NEXT_PUBLIC_DEFAULT_LOCALE: fr
       NEXT_PUBLIC_SUPPORTED_LOCALES: fr,en,ar
       ADMIN_API_KEY: replace-me-with-a-long-random-token

@@ -70,7 +70,7 @@ if (codeOnly) {
 const email = process.env.SEED_ADMIN_EMAIL ?? "admin@zarbia-atlas.ma";
 
 console.log("");
-console.log("  Zarbia Atlas — administrateur");
+console.log("  Cooperative Tanakra Atlas — administrateur");
 console.log("  ------------------------------");
 console.log(`  Compte      : ${email}`);
 console.log(`  Secret TOTP : ${normalized}`);

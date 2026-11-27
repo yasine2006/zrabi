@@ -65,10 +65,10 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
     description: blogExcerpt(post, locale),
     image: post.coverImage,
     datePublished: post.publishedAt,
-    author: { "@type": "Organization", name: "Zarbia Atlas" },
+    author: { "@type": "Organization", name: "Cooperative Tanakra Atlas" },
     publisher: {
       "@type": "Organization",
-      name: "Zarbia Atlas",
+      name: "Cooperative Tanakra Atlas",
       logo: { "@type": "ImageObject", url: `${base}/icon.svg` },
     },
     mainEntityOfPage: `${base}/blog/${post.slug}`,

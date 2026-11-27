@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Administration",
   description:
-    "Back-office Zarbia Atlas — catalogue, commandes, sur-mesure, livraison et taux de change.",
+    "Back-office Cooperative Tanakra Atlas — catalogue, commandes, sur-mesure, livraison et taux de change.",
   robots: { index: false, follow: false },
 };
 

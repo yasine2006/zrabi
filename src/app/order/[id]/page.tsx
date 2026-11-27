@@ -10,7 +10,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
   title: "Confirmation de commande",
   description:
-    "Suivi en lecture seule de votre commande Zarbia Atlas : statut, livraison et instructions de paiement.",
+    "Suivi en lecture seule de votre commande Cooperative Tanakra Atlas : statut, livraison et instructions de paiement.",
   robots: { index: false, follow: false },
 };
 

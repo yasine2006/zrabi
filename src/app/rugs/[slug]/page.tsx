@@ -89,7 +89,7 @@ export default async function RugPage({ params }: RugPageProps) {
         : rug.storyFr,
     image: rug.photos,
     sku: rug.sku,
-    brand: { "@type": "Brand", name: "Zarbia Atlas" },
+    brand: { "@type": "Brand", name: "Cooperative Tanakra Atlas" },
     material:
       locale === "ar"
         ? rug.materialAr ?? rug.materialEn ?? rug.materialFr

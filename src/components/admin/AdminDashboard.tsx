@@ -133,7 +133,7 @@ export function AdminDashboard({ session, data }: AdminDashboardProps) {
               <Sparkles className="h-4 w-4" />
             </span>
             <div>
-              <p className="eyebrow">Zarbia Atlas</p>
+              <p className="eyebrow">Cooperative Tanakra Atlas</p>
               <h1 className="text-lg font-semibold text-ink">
                 {t("Espace administration", "Admin area", "لوحة الإدارة")}
               </h1>

@@ -204,10 +204,10 @@ export function OrderView({ order, paymentFlag }: OrderViewProps) {
     locale,
     message:
       locale === "ar"
-        ? `مرحباً زربية أطلس، لدي سؤال حول الطلب ${order.orderNumber}.`
+        ? `مرحباً تعاونية تنكرا أطلس، لدي سؤال حول الطلب ${order.orderNumber}.`
         : locale === "en"
-          ? `Hello Zarbia Atlas, I have a question about order ${order.orderNumber}.`
-          : `Bonjour Zarbia Atlas, j’ai une question sur la commande ${order.orderNumber}.`,
+          ? `Hello Cooperative Tanakra Atlas, I have a question about order ${order.orderNumber}.`
+          : `Bonjour Cooperative Tanakra Atlas, j’ai une question sur la commande ${order.orderNumber}.`,
   });
 
   const fullAddress = useMemo(

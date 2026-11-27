@@ -4,11 +4,11 @@ import { formatPrice } from "./money";
  * WhatsApp helpers — "Reserve on WhatsApp" and customer support links.
  *
  * The support number is read from NEXT_PUBLIC_WHATSAPP_NUMBER (international
- * format without the leading "+", e.g. 212600000000).
+ * format without the leading "+", e.g. 212670845216).
  */
 
 const DEFAULT_APP_URL = "http://localhost:3000";
-const DEFAULT_WHATSAPP_NUMBER = "212600000000";
+const DEFAULT_WHATSAPP_NUMBER = "212670845216";
 
 export type WhatsAppLocale = "fr" | "en" | "ar";
 export type WhatsAppIntent = "reserve" | "support";
@@ -91,8 +91,8 @@ export function buildRugWhatsAppMessage(
   if (locale === "en") {
     const opening =
       intent === "reserve"
-        ? "Hello Zarbia Atlas, I would like to reserve this rug:"
-        : "Hello Zarbia Atlas, I have a question about this rug:";
+        ? "Hello Cooperative Tanakra Atlas, I would like to reserve this rug:"
+        : "Hello Cooperative Tanakra Atlas, I have a question about this rug:";
 
     return [
       opening,
@@ -107,8 +107,8 @@ export function buildRugWhatsAppMessage(
 
   const opening =
     intent === "reserve"
-      ? "Bonjour Zarbia Atlas, je souhaite réserver ce tapis :"
-      : "Bonjour Zarbia Atlas, j’ai une question à propos de ce tapis :";
+      ? "Bonjour Cooperative Tanakra Atlas, je souhaite réserver ce tapis :"
+      : "Bonjour Cooperative Tanakra Atlas, j’ai une question à propos de ce tapis :";
 
   return [
     opening,
@@ -158,8 +158,8 @@ export function getSupportWhatsAppLink(
   if (!message) {
     message =
       locale === "en"
-        ? "Hello Zarbia Atlas, I need help with my order."
-        : "Bonjour Zarbia Atlas, j’ai besoin d’aide pour ma commande.";
+        ? "Hello Cooperative Tanakra Atlas, I need help with my order."
+        : "Bonjour Cooperative Tanakra Atlas, j’ai besoin d’aide pour ma commande.";
   }
 
   return buildWhatsAppLink(message, options.phone);

@@ -17,10 +17,10 @@ export function ContactView() {
     locale,
     message:
       locale === "ar"
-        ? "مرحباً زربية أطلس، أود التواصل معكم."
+        ? "مرحباً تعاونية تنكرا أطلس، أود التواصل معكم."
         : locale === "en"
-          ? "Hello Zarbia Atlas, I would like to get in touch."
-          : "Bonjour Zarbia Atlas, je souhaite vous contacter.",
+          ? "Hello Cooperative Tanakra Atlas, I would like to get in touch."
+          : "Bonjour Cooperative Tanakra Atlas, je souhaite vous contacter.",
   });
 
   function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -88,17 +88,17 @@ export function ContactView() {
             <MessageCircle className="h-5 w-5 text-terracotta" />
             <div>
               <p className="text-sm font-semibold">WhatsApp</p>
-              <p className="text-[0.72rem] text-muted">+212 6XX XXX XXX</p>
+              <p className="text-[0.72rem] text-muted">+212 670-845216</p>
             </div>
           </a>
           <a
-            href="mailto:bonjour@zarbia-atlas.ma"
+            href="mailto:sbobilahcen@gmail.com"
             className="flex items-center gap-3 rounded-2xl border border-line bg-surface/50 p-5 transition hover:border-terracotta"
           >
             <Mail className="h-5 w-5 text-terracotta" />
             <div>
               <p className="text-sm font-semibold">E-mail</p>
-              <p className="text-[0.72rem] text-muted">bonjour@zarbia-atlas.ma</p>
+              <p className="text-[0.72rem] text-muted">sbobilahcen@gmail.com</p>
             </div>
           </a>
           <div className="flex items-center gap-3 rounded-2xl border border-line bg-surface/50 p-5">

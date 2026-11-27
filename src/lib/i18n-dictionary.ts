@@ -112,7 +112,7 @@ export const dictionary = {
       submitCustom: "Demander mon Devis Sur Mesure",
     },
     admin: {
-      title: "Back-Office Zarbia Atlas",
+      title: "Back-Office Cooperative Tanakra Atlas",
       tabOverview: "Tableau de bord",
       tabRugs: "Tapis & Stock Unique",
       tabShipping: "Livraison (Contrôle Admin)",
@@ -234,7 +234,7 @@ export const dictionary = {
       submitCustom: "Submit Custom Rug Request",
     },
     admin: {
-      title: "Zarbia Atlas — Admin Back-Office",
+      title: "Cooperative Tanakra Atlas — Admin Back-Office",
       tabOverview: "Dashboard KPIs",
       tabRugs: "Rugs & Unique Stock",
       tabShipping: "Shipping Zones (Admin Control)",
@@ -356,7 +356,7 @@ export const dictionary = {
       submitCustom: "إرسال طلب الزربية المخصصة",
     },
     admin: {
-      title: "لوحة تحكم زربية أطلس (Back-Office)",
+      title: "لوحة تحكم تعاونية تنكرا أطلس (Back-Office)",
       tabOverview: "الإحصائيات والمبيعات",
       tabRugs: "إدارة الزرابي والمخزون",
       tabShipping: "إدارة التوصيل والشحن",

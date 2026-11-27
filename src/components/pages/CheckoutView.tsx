@@ -457,8 +457,8 @@ export function CheckoutView() {
   const whatsappSupport = getSupportWhatsAppLink({
     locale,
     message: t(
-      "Bonjour, je souhaite finaliser une commande internationale Zarbia Atlas.",
-      "Hello, I would like to complete an international Zarbia Atlas order.",
+      "Bonjour, je souhaite finaliser une commande internationale Cooperative Tanakra Atlas.",
+      "Hello, I would like to complete an international Cooperative Tanakra Atlas order.",
       "مرحباً، أود إتمام طلب دولي من زربيا أطلس.",
     ),
   });
@@ -898,8 +898,8 @@ export function CheckoutView() {
                   </h2>
                   <p className="mt-1 text-[0.68rem] text-muted">
                     {t(
-                      "Aucun numéro de carte n’est stocké par Zarbia.",
-                      "Zarbia never stores your card number.",
+                      "Aucun numéro de carte n’est stocké par Cooperative Tanakra Atlas.",
+                      "Cooperative Tanakra Atlas never stores your card number.",
                     )}
                   </p>
                 </div>

@@ -1,5 +1,5 @@
 /**
- * Zarbia Atlas — database seed
+ * Cooperative Tanakra Atlas — database seed
  * ---------------------------------------------------------------------------
  * Idempotent: every record is upserted, so `npm run db:seed` can be run
  * repeatedly against the same database without creating duplicates.
@@ -510,7 +510,7 @@ const seedViewCounts: Record<string, number> = {
 // ---------------------------------------------------------------------------
 
 async function main() {
-  console.log("🌱 Seeding Zarbia Atlas…");
+  console.log("🌱 Seeding Cooperative Tanakra Atlas…");
 
   // 1. Currency rates
   for (const { currency, rate, source } of currencyRates) {
@@ -640,7 +640,7 @@ async function main() {
     where: { email: adminEmail },
     update: {
       passwordHash: hashPassword(adminPassword),
-      firstName: "Zarbia",
+      firstName: "Tanakra",
       lastName: "Admin",
       role: Role.ADMIN,
       isActive: true,
@@ -652,7 +652,7 @@ async function main() {
     create: {
       email: adminEmail,
       passwordHash: hashPassword(adminPassword),
-      firstName: "Zarbia",
+      firstName: "Tanakra",
       lastName: "Admin",
       role: Role.ADMIN,
       isActive: true,

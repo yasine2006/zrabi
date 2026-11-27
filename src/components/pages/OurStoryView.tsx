@@ -155,9 +155,9 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
               </h1>
               <p className="mt-6 max-w-xl text-pretty text-[1rem] leading-[1.8] text-white/80">
                 {t(
-                  "Zarbia Atlas est né d’un constat simple : les plus belles pièces du Moyen Atlas quittaient les villages sans nom, sans histoire et sans prix juste. Nous avons décidé de changer le trajet, pas la matière.",
-                  "Zarbia Atlas began with a simple observation: the finest pieces from the Middle Atlas left the villages without a name, a story or a fair price. We decided to change the route, not the material.",
-                  "وُلدت زربية أطلس من ملاحظة بسيطة: أجمل قطع الأطلس المتوسط كانت تغادر القرى بلا اسم، بلا حكاية وبلا سعر عادل. قررنا تغيير الطريق، لا المادة.",
+                  "Cooperative Tanakra Atlas est né d’un constat simple : les plus belles pièces du Moyen Atlas quittaient les villages sans nom, sans histoire et sans prix juste. Nous avons décidé de changer le trajet, pas la matière.",
+                  "Cooperative Tanakra Atlas began with a simple observation: the finest pieces from the Middle Atlas left the villages without a name, a story or a fair price. We decided to change the route, not the material.",
+                  "وُلدت تعاونية تنكرا أطلس من ملاحظة بسيطة: أجمل قطع الأطلس المتوسط كانت تغادر القرى بلا اسم، بلا حكاية وبلا سعر عادل. قررنا تغيير الطريق، لا المادة.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
