@@ -623,7 +623,7 @@ async function main() {
     .trim()
     .toLowerCase();
   const adminPassword =
-    process.env.SEED_ADMIN_PASSWORD ?? "change-this-password";
+    process.env.SEED_ADMIN_PASSWORD ?? "zarbyaatlassadmin";
   const adminTotpSecret = (
     process.env.SEED_ADMIN_TOTP_SECRET ?? DEFAULT_ADMIN_TOTP_SECRET
   )
