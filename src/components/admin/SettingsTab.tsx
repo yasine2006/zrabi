@@ -7,6 +7,7 @@ import {
   Check,
   Download,
   Info,
+  KeyRound,
   Mail,
   RefreshCw,
   Save,
@@ -89,6 +90,10 @@ export function SettingsTab({
   const [shippingError, setShippingError] = useState<string | null>(null);
   const [newsletterTotal, setNewsletterTotal] = useState<number | null>(null);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [passwordBusy, setPasswordBusy] = useState(false);
+  const [passwordError, setPasswordError] = useState<string | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -182,6 +187,39 @@ export function SettingsTab({
       );
     } finally {
       setShippingBusy(false);
+    }
+  }
+
+  async function changePassword(event: React.FormEvent) {
+    event.preventDefault();
+    setPasswordBusy(true);
+    setPasswordError(null);
+
+    try {
+      await apiRequest("/api/admin/account/password", {
+        method: "POST",
+        body: JSON.stringify({
+          currentPassword,
+          newPassword,
+        }),
+      });
+      setCurrentPassword("");
+      setNewPassword("");
+      onMutated(
+        t(
+          "Mot de passe mis à jour.",
+          "Password updated.",
+          "تم تحديث كلمة المرور.",
+        ),
+      );
+    } catch (cause) {
+      setPasswordError(
+        cause instanceof Error
+          ? cause.message
+          : t("Mise à jour impossible.", "Update failed.", "تعذّر التحديث."),
+      );
+    } finally {
+      setPasswordBusy(false);
     }
   }
 
@@ -501,6 +539,101 @@ export function SettingsTab({
         </div>
 
         <ErrorNote message={newsletterError} />
+      </AdminCard>
+
+      <AdminCard>
+        <div className="flex items-center gap-2">
+          <KeyRound className="h-5 w-5 text-terracotta" />
+          <div>
+            <p className="eyebrow">{t("Sécurité", "Security", "الأمان")}</p>
+            <h2 className="text-lg text-ink">
+              {t(
+                "Mot de passe admin",
+                "Admin password",
+                "كلمة مرور الإدارة",
+              )}
+            </h2>
+          </div>
+        </div>
+
+        {!isAdmin ? (
+          <p className="mt-3 text-xs leading-relaxed text-muted">
+            {t(
+              "Seul un compte ADMIN peut modifier son mot de passe.",
+              "Only an ADMIN account can change its password.",
+              "يمكن لحساب ADMIN فقط تغيير كلمة المرور.",
+            )}
+          </p>
+        ) : (
+          <form
+            onSubmit={changePassword}
+            className="mt-4 grid gap-3 sm:grid-cols-2"
+          >
+            <label className="block">
+              <span className="field-label">
+                {t(
+                  "Mot de passe actuel",
+                  "Current password",
+                  "كلمة المرور الحالية",
+                )}
+              </span>
+              <input
+                required
+                type="password"
+                autoComplete="current-password"
+                value={currentPassword}
+                onChange={(event) => setCurrentPassword(event.target.value)}
+                className="field"
+              />
+            </label>
+            <label className="block">
+              <span className="field-label">
+                {t(
+                  "Nouveau mot de passe",
+                  "New password",
+                  "كلمة المرور الجديدة",
+                )}
+              </span>
+              <input
+                required
+                minLength={8}
+                type="password"
+                autoComplete="new-password"
+                value={newPassword}
+                onChange={(event) => setNewPassword(event.target.value)}
+                className="field"
+              />
+            </label>
+
+            <div className="flex flex-wrap items-center justify-between gap-3 sm:col-span-2">
+              <p className="text-[0.66rem] leading-relaxed text-muted">
+                {t(
+                  "8 caractères minimum. Le changement est immédiat ; utilisez le nouveau mot de passe à la prochaine connexion.",
+                  "8 characters minimum. The change is immediate; use the new password next time you sign in.",
+                  "8 أحرف على الأقل. يتم التغيير فوراً؛ استخدم كلمة المرور الجديدة عند الدخول القادم.",
+                )}
+              </p>
+              <button
+                type="submit"
+                disabled={passwordBusy}
+                className="btn-primary px-4 py-2.5 text-xs disabled:opacity-60"
+              >
+                <BusyLabel
+                  busy={passwordBusy}
+                  label={t(
+                    "Modifier",
+                    "Update",
+                    "تعديل",
+                  )}
+                />
+              </button>
+            </div>
+
+            <div className="sm:col-span-2">
+              <ErrorNote message={passwordError} />
+            </div>
+          </form>
+        )}
       </AdminCard>
 
       <div className="flex items-center gap-2 text-[0.66rem] text-muted">

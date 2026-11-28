@@ -230,6 +230,18 @@ export const adminLoginSchema = z.object({
 
 export type AdminLoginInput = z.infer<typeof adminLoginSchema>;
 
+export const adminPasswordChangeSchema = z.object({
+  currentPassword: z.string().min(1, "A password is required.").max(200),
+  newPassword: z
+    .string()
+    .min(8, "Use at least 8 characters.")
+    .max(200),
+});
+
+export type AdminPasswordChangeInput = z.infer<
+  typeof adminPasswordChangeSchema
+>;
+
 /** ------------------------------------------------------------- admin rugs */
 
 const photoUrl = z.string().trim().min(1).max(2048);
