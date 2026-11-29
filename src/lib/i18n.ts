@@ -310,38 +310,6 @@ const ARABIC_FALLBACK: Record<string, string> = {
   "une seule pièce": "قطعة وحيدة",
 };
 
-export type RugTypeValue =
-  | "BENI_OURAIN"
-  | "AZILAL"
-  | "BOUCHEROUITE"
-  | "KILIM"
-  | "HANBEL";
-
-export const RUG_TYPES: ReadonlyArray<{
-  value: RugTypeValue;
-  labelFr: string;
-  labelEn: string;
-  labelAr: string;
-}> = [
-  { value: "BENI_OURAIN", labelFr: "Beni Ourain", labelEn: "Beni Ourain", labelAr: "بني وارين" },
-  { value: "AZILAL", labelFr: "Azilal", labelEn: "Azilal", labelAr: "أزيلال" },
-  {
-    value: "BOUCHEROUITE",
-    labelFr: "Boucherouite",
-    labelEn: "Boucherouite",
-    labelAr: "بوشرويط",
-  },
-  { value: "KILIM", labelFr: "Kilim", labelEn: "Kilim", labelAr: "كليم" },
-  { value: "HANBEL", labelFr: "Hanbel", labelEn: "Hanbel", labelAr: "حنبل" },
-];
-
-export function rugTypeLabel(type: string, locale: Locale): string {
-  const found = RUG_TYPES.find((item) => item.value === type);
-  if (!found) return type;
-  if (locale === "ar") return found.labelAr;
-  return locale === "en" ? found.labelEn : found.labelFr;
-}
-
 export interface CountryOption {
   code: string;
   nameFr: string;

@@ -4,9 +4,9 @@ import {
   OrderStatus,
   PaymentMethod,
   RugStatus,
-  RugType,
 } from "@prisma/client";
 import { z } from "zod";
+import { BESPOKE_PRICE_UNITS } from "@/lib/bespoke";
 
 /**
  * Shared request schemas.
@@ -48,7 +48,6 @@ const optionalUrl = z.preprocess(
 
 export const rugListQuerySchema = z
   .object({
-    type: z.nativeEnum(RugType).optional(),
     region: z.string().trim().min(1).max(160).optional(),
     status: z.nativeEnum(RugStatus).optional(),
     isMadeToOrder: z.enum(["true", "false"]).optional(),
@@ -85,6 +84,14 @@ const rugPhotos = z
   .max(20)
   .default([]);
 
+const bespokeColorPriceSchema = z.object({
+  id: z.string().trim().min(1).max(80),
+  nameFr: z.string().trim().min(1).max(80),
+  nameEn: z.string().trim().max(80).optional().default(""),
+  nameAr: z.string().trim().max(80).optional().nullable(),
+  priceMad: money,
+});
+
 export const rugCreateSchema = z.object({
   slug: z
     .string()
@@ -100,7 +107,6 @@ export const rugCreateSchema = z.object({
   nameFr: z.string().trim().min(2).max(160),
   nameEn: z.string().trim().min(2).max(160),
   nameAr: z.string().trim().max(160).optional().nullable(),
-  type: z.nativeEnum(RugType),
   widthCm: z.coerce.number().int().min(20).max(2000),
   lengthCm: z.coerce.number().int().min(20).max(2000),
   weightKg: z.coerce.number().positive().max(500),
@@ -120,10 +126,22 @@ export const rugCreateSchema = z.object({
   stock: z.coerce.number().int().min(0).max(10_000).default(1),
   status: z.nativeEnum(RugStatus).default(RugStatus.AVAILABLE),
   isMadeToOrder: z.boolean().default(false),
+  bespokePriceUnit: z.enum(BESPOKE_PRICE_UNITS).nullable().optional(),
+  bespokeColorPrices: z
+    .array(bespokeColorPriceSchema)
+    .max(30)
+    .nullable()
+    .optional(),
   photos: rugPhotos,
   videoUrl: z.string().trim().min(1).max(2048).nullable().optional(),
   certificateId: z.string().trim().min(1).max(120).optional(),
   artisanId: z.string().trim().min(1, "An artisan id is required."),
+  colorFr: z.string().trim().max(200).optional().nullable(),
+  colorEn: z.string().trim().max(200).optional().nullable(),
+  colorAr: z.string().trim().max(200).optional().nullable(),
+  sizeFr: z.string().trim().max(120).optional().nullable(),
+  sizeEn: z.string().trim().max(120).optional().nullable(),
+  sizeAr: z.string().trim().max(120).optional().nullable(),
 });
 
 export type RugCreateInput = z.infer<typeof rugCreateSchema>;
@@ -188,7 +206,11 @@ export const customOrderCreateSchema = z
     fullName,
     email,
     phone,
-    rugType: z.nativeEnum(RugType).optional(),
+    rugId: z.string().trim().min(1).max(80),
+    bespokeColorIds: z
+      .array(z.string().trim().min(1).max(80))
+      .min(1)
+      .max(12),
     widthCm: z.coerce.number().int().min(20).max(2000),
     lengthCm: z.coerce.number().int().min(20).max(2000),
     woolColors: z
@@ -197,22 +219,12 @@ export const customOrderCreateSchema = z
       .default([]),
     pattern: z.string().trim().max(200).optional(),
     description: z.string().trim().min(10).max(5000),
-    budgetMad: money.optional(),
-    // Convenience alias for clients that send `budget` instead of `budgetMad`.
-    budget: money.optional(),
     currency: z.nativeEnum(Currency).default(Currency.MAD),
     inspirationPhotos: z
       .array(z.string().trim().min(1).max(2048))
       .max(10)
       .default([]),
-  })
-  .refine(
-    (input) => input.budgetMad !== undefined || input.budget !== undefined,
-    {
-      message: "A budget in MAD is required.",
-      path: ["budgetMad"],
-    },
-  );
+  });
 
 export type CustomOrderCreateInput = z.infer<typeof customOrderCreateSchema>;
 
@@ -322,4 +334,57 @@ export const adminShippingSettingsSchema = z.object({
 
 export type AdminShippingSettingsInput = z.infer<
   typeof adminShippingSettingsSchema
+>;
+
+/** ------------------------------------------------------------- admin blog */
+
+export const blogCreateSchema = z.object({
+  slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  titleFr: z.string().trim().min(1).max(200),
+  titleEn: z.string().trim().min(1).max(200),
+  titleAr: z.string().trim().max(200).optional(),
+  excerptFr: z.string().trim().min(1).max(500),
+  excerptEn: z.string().trim().min(1).max(500),
+  excerptAr: z.string().trim().max(500).optional(),
+  contentFr: z.string().trim().min(1).max(50000),
+  contentEn: z.string().trim().min(1).max(50000),
+  contentAr: z.string().trim().max(50000).optional(),
+  category: z.string().trim().max(60).default("guide"),
+  coverImage: z.string().trim().min(1).max(2048),
+  readingMinutes: z.number().int().min(1).max(60).default(5),
+  isPublished: z.boolean().default(true),
+});
+
+export type BlogCreateInput = z.infer<typeof blogCreateSchema>;
+
+export const blogUpdateSchema = blogCreateSchema.partial().extend({
+  publishedAt: z.string().datetime().optional(),
+});
+
+export type BlogUpdateInput = z.infer<typeof blogUpdateSchema>;
+
+/** ----------------------------------------------------------- admin artisans */
+
+export const adminArtisanCreateSchema = z.object({
+  slug: z.string().trim().min(1).max(120).regex(/^[a-z0-9-]+$/),
+  nameFr: z.string().trim().min(1).max(120),
+  nameEn: z.string().trim().min(1).max(120),
+  bioFr: z.string().trim().min(1).max(5000),
+  bioEn: z.string().trim().min(1).max(5000),
+  village: z.string().trim().min(1).max(120),
+  region: z.string().trim().min(1).max(120),
+  photoUrl: z.string().trim().max(2048).nullable().optional(),
+  craftSince: z.number().int().min(1900).max(2100).nullable().optional(),
+  isActive: z.boolean().default(true),
+});
+
+export type AdminArtisanCreateInput = z.infer<
+  typeof adminArtisanCreateSchema
+>;
+
+export const adminArtisanUpdateSchema =
+  adminArtisanCreateSchema.partial();
+
+export type AdminArtisanUpdateInput = z.infer<
+  typeof adminArtisanUpdateSchema
 >;

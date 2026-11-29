@@ -50,7 +50,7 @@ const NON_SALES_STATUSES = new Set<OrderStatus>([
 type OrderForAdmin = Order & {
   items: Array<
     OrderItem & {
-      rug: Pick<Rug, "slug" | "photos" | "type"> | null;
+      rug: Pick<Rug, "slug" | "photos" | "originRegion"> | null;
     }
   >;
 };
@@ -96,7 +96,7 @@ export function serializeAdminOrder(order: OrderForAdmin): AdminOrder {
       lineTotal: Number(item.lineTotal),
       slug: item.rug?.slug ?? null,
       photo: item.rug?.photos?.[0] ?? null,
-      type: item.rug?.type ?? null,
+      region: item.rug?.originRegion ?? null,
     })),
   };
 }
@@ -110,7 +110,6 @@ export function serializeAdminCustomOrder(
     fullName: order.fullName,
     email: order.email,
     phone: order.phone,
-    rugType: order.rugType,
     widthCm: order.widthCm,
     lengthCm: order.lengthCm,
     budgetMad: order.budgetMad === null ? null : Number(order.budgetMad),
@@ -206,6 +205,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     ordersToProcess,
     rates,
     blogPosts,
+    allArtisans,
   ] = await Promise.all([
     prisma.rug.findMany({
       include: { artisan: true },
@@ -215,7 +215,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
       include: {
         items: {
           include: {
-            rug: { select: { slug: true, photos: true, type: true } },
+            rug: { select: { slug: true, photos: true, originRegion: true } },
           },
           orderBy: { createdAt: "asc" },
         },
@@ -229,6 +229,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     }),
     prisma.currencyRate.findMany({ orderBy: { currency: "asc" } }),
     prisma.artisan.findMany({
+      where: { isActive: true },
       orderBy: { nameFr: "asc" },
       select: {
         id: true,
@@ -252,6 +253,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     }),
     getCurrencyRates(),
     prisma.blogPost.findMany({ orderBy: { publishedAt: "desc" } }),
+    prisma.artisan.findMany({ orderBy: { nameFr: "asc" } }),
   ]);
 
   const todayOrders = monthOrders.filter(
@@ -309,6 +311,7 @@ export async function getAdminDashboardData(): Promise<AdminDashboardData> {
     shippingRates: shippingRates.map(serializeAdminShippingRate),
     currencyRates: currencyRows.map(serializeAdminCurrencyRate),
     artisans,
+    allArtisans,
     blogPosts,
   };
 }

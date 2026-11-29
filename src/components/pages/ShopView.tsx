@@ -18,7 +18,7 @@ import { useMemo, useState } from "react";
 import { RugCard } from "@/components/RugCard";
 import { useStore } from "@/context/StoreContext";
 import type { SerializedRug } from "@/lib/api/serializers";
-import { RUG_TYPES, rugTypeLabel, type Locale, type RugTypeValue } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 
@@ -27,10 +27,10 @@ type SortKey = "newest" | "price_asc" | "price_desc" | "name_asc";
 
 interface ShopViewProps {
   rugs: SerializedRug[];
-  initialType: RugTypeValue | null;
+  initialRegion: string | null;
 }
 
-function macroRegion(region: string): string {
+export function macroRegion(region: string): string {
   const value = region.toLowerCase();
   if (value.includes("moyen atlas") || value.includes("middle atlas")) {
     return "Moyen Atlas";
@@ -69,7 +69,7 @@ const SORT_OPTIONS: Array<{
   { value: "name_asc", labelFr: "Ordre alphabétique", labelEn: "Alphabetical", labelAr: "أبجدي" },
 ];
 
-export function ShopView({ rugs, initialType }: ShopViewProps) {
+export function ShopView({ rugs, initialRegion }: ShopViewProps) {
   const { t, locale, favorites } = useStore();
   const reduceMotion = useReducedMotion();
 
@@ -82,8 +82,9 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
   }, [rugs]);
 
   const [query, setQuery] = useState("");
-  const [type, setType] = useState<RugTypeValue | "ALL">(initialType ?? "ALL");
-  const [regions, setRegions] = useState<string[]>([]);
+  const [regions, setRegions] = useState<string[]>(
+    initialRegion ? [macroRegion(initialRegion)] : [],
+  );
   const [availability, setAvailability] =
     useState<AvailabilityFilter>("ALL");
   const [favoritesOnly, setFavoritesOnly] = useState(false);
@@ -117,8 +118,6 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
           .toLowerCase();
         if (!haystack.includes(needle)) return false;
       }
-
-      if (type !== "ALL" && rug.type !== type) return false;
 
       if (favoritesOnly && !favorites.includes(rug.id)) return false;
 
@@ -170,11 +169,9 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
     regions,
     rugs,
     sort,
-    type,
   ]);
 
   const activeFilterCount =
-    (type === "ALL" ? 0 : 1) +
     regions.length +
     (availability === "ALL" ? 0 : 1) +
     (favoritesOnly ? 1 : 0) +
@@ -189,7 +186,6 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
   }
 
   function resetFilters() {
-    setType("ALL");
     setRegions([]);
     setAvailability("ALL");
     setFavoritesOnly(false);
@@ -203,42 +199,6 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
   const filterPanel = (
     <div className="space-y-7">
       <section>
-        <div className="flex items-center justify-between">
-          <h2 className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-ink/55">
-            {t("Tradition", "Tradition")}
-          </h2>
-          {type !== "ALL" ? (
-            <button
-              type="button"
-              onClick={() => setType("ALL")}
-              className="text-[0.62rem] font-semibold text-terracotta underline underline-offset-2"
-            >
-              {t("Effacer", "Clear")}
-            </button>
-          ) : null}
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <button
-            type="button"
-            onClick={() => setType("ALL")}
-            className={cn("pill", type === "ALL" && "pill-active")}
-          >
-            {t("Toutes", "All")}
-          </button>
-          {RUG_TYPES.map((option) => (
-            <button
-              key={option.value}
-              type="button"
-              onClick={() => setType(option.value)}
-              className={cn("pill", type === option.value && "pill-active")}
-            >
-              {rugTypeLabel(option.value, locale)}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <section className="border-t border-line/70 pt-6">
         <h2 className="text-[0.66rem] font-bold uppercase tracking-[0.2em] text-ink/55">
           {t("Région de l’Atlas", "Atlas region")}
         </h2>
@@ -396,21 +356,21 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
       {/* Header */}
       <section className="relative overflow-hidden border-b border-line/70">
         <Image
-          src="https://images.unsplash.com/photo-1600166898405-da9535204843?auto=format&fit=crop&w=2560&q=90"
+          src="/images/hero/shop-hero.jpg"
           alt={t("Galerie des tapis marocains authentiques", "Authentic Moroccan rugs gallery", "معرض الزرابي المغربية الأصيلة")}
           fill
           priority
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/92 via-black/75 to-black/45" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-black/30" />
+        <div className="pointer-events-none absolute inset-0 bg-black/55" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/70" />
         <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20 mix-blend-overlay" />
 
-        <div className="container-page relative z-10 py-16 sm:py-24 lg:py-28">
+        <div className="container-page relative z-10 flex min-h-[30rem] flex-col items-center justify-center py-16 text-center sm:py-24 lg:py-28">
           <nav
             aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
-            className="flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/70"
+            className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/70"
           >
             <Link href="/" className="transition hover:text-gold">
               {t("Accueil", "Home", "الرئيسية")}
@@ -419,13 +379,13 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
             <span className="text-gold font-semibold">{t("Boutique", "Shop", "المتجر")}</span>
           </nav>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+          <div className="mt-8 flex flex-col items-center gap-6">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-black/40 px-3.5 py-1 text-[0.64rem] font-bold uppercase tracking-[0.22em] text-gold shadow-sm backdrop-blur-md">
                 <Sparkles className="h-3 w-3 text-gold" />
                 {t("Collection permanente", "Permanent collection", "المجموعة الدائمة")}
               </span>
-              <h1 className="mt-5 max-w-2xl text-balance font-serif text-[3.2rem] font-semibold leading-[0.96] tracking-[-0.035em] text-white drop-shadow-md sm:text-[4.4rem]">
+              <h1 className="mx-auto mt-5 max-w-3xl text-balance font-serif text-[3.2rem] font-semibold leading-[0.96] tracking-[-0.035em] text-white drop-shadow-md sm:text-[4.4rem]">
                 {t(
                   "Chaque pièce est une archive.",
                   "Every piece is an archive.",
@@ -433,7 +393,7 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
                 )}
               </h1>
             </div>
-            <p className="max-w-md text-base leading-[1.8] text-white/85 drop-shadow-sm lg:justify-self-end">
+            <p className="mx-auto max-w-2xl text-base leading-[1.8] text-white/85 drop-shadow-sm">
               {t(
                 "Nous ne produisons pas de séries. Les tapis présentés ici ont été noués une seule fois, dans un village précis, par une artisane dont le nom figure sur le certificat.",
                 "We do not produce collections. The rugs shown here were knotted once, in a specific village, by an artisan whose name appears on the certificate.",
@@ -442,7 +402,7 @@ export function ShopView({ rugs, initialType }: ShopViewProps) {
             </p>
           </div>
 
-          <div className="mt-12 flex flex-wrap gap-x-12 gap-y-5 border-t border-white/20 pt-7 text-[0.66rem] uppercase tracking-[0.2em] text-white/80">
+          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-12 gap-y-5 border-t border-white/20 pt-7 text-[0.66rem] uppercase tracking-[0.2em] text-white/80">
             <span>
               <strong className="stat-num mr-2 font-serif text-3xl font-bold text-gold drop-shadow-sm">
                 {rugs.length}

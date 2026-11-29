@@ -21,8 +21,13 @@ import type {
   AdminArtisanOption,
   AdminCurrencyRates,
 } from "@/lib/admin/types";
-import type { RugStatus, RugType } from "@prisma/client";
+import type { RugStatus } from "@prisma/client";
 import type { SerializedRug } from "@/lib/api/serializers";
+import {
+  bespokeQuoteMad,
+  type BespokeColorPrice,
+  type BespokePriceUnit,
+} from "@/lib/bespoke";
 import { cn } from "@/lib/utils";
 import { upload as uploadToBlob } from "@vercel/blob/client";
 import { compressImage } from "@/lib/image-compress";
@@ -37,15 +42,25 @@ import {
   StatusPill,
 } from "./admin-ui";
 
-const RUG_TYPES: Array<{ value: RugType; label: string }> = [
-  { value: "BENI_OURAIN", label: "Beni Ourain" },
-  { value: "AZILAL", label: "Azilal" },
-  { value: "BOUCHEROUITE", label: "Boucherouite" },
-  { value: "KILIM", label: "Kilim" },
-  { value: "HANBEL", label: "Hanbel" },
-];
-
 const RUG_STATUSES: RugStatus[] = ["AVAILABLE", "RESERVED", "SOLD"];
+
+interface EditorColorPrice {
+  id: string;
+  nameFr: string;
+  nameEn: string;
+  nameAr: string;
+  priceMad: string;
+}
+
+function newColorPrice(): EditorColorPrice {
+  return {
+    id: `color-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+    nameFr: "",
+    nameEn: "",
+    nameAr: "",
+    priceMad: "",
+  };
+}
 
 interface RugsTabProps {
   rugs: SerializedRug[];
@@ -400,7 +415,6 @@ interface EditorState {
   nameFr: string;
   nameEn: string;
   nameAr: string;
-  type: RugType;
   artisanId: string;
   widthCm: string;
   lengthCm: string;
@@ -421,10 +435,18 @@ interface EditorState {
   stock: string;
   status: RugStatus;
   isMadeToOrder: boolean;
+  bespokePriceUnit: BespokePriceUnit | "";
+  bespokeColorPrices: EditorColorPrice[];
   photos: string[];
   photosText: string;
   videoUrl: string;
   certificateId: string;
+  colorFr: string;
+  colorEn: string;
+  colorAr: string;
+  sizeFr: string;
+  sizeEn: string;
+  sizeAr: string;
 }
 
 function emptyState(artisans: AdminArtisanOption[]): EditorState {
@@ -432,7 +454,6 @@ function emptyState(artisans: AdminArtisanOption[]): EditorState {
     nameFr: "",
     nameEn: "",
     nameAr: "",
-    type: "BENI_OURAIN",
     artisanId: artisans[0]?.id ?? "",
     widthCm: "200",
     lengthCm: "300",
@@ -453,10 +474,18 @@ function emptyState(artisans: AdminArtisanOption[]): EditorState {
     stock: "1",
     status: "AVAILABLE",
     isMadeToOrder: false,
+    bespokePriceUnit: "M2",
+    bespokeColorPrices: [newColorPrice()],
     photos: [],
     photosText: "",
     videoUrl: "",
     certificateId: "",
+    colorFr: "",
+    colorEn: "",
+    colorAr: "",
+    sizeFr: "200 × 300 cm",
+    sizeEn: "200 × 300 cm",
+    sizeAr: "200 × 300 سم",
   };
 }
 
@@ -465,7 +494,6 @@ function stateFromRug(rug: SerializedRug): EditorState {
     nameFr: rug.nameFr,
     nameEn: rug.nameEn,
     nameAr: rug.nameAr ?? "",
-    type: rug.type,
     artisanId: rug.artisanId,
     widthCm: String(rug.widthCm),
     lengthCm: String(rug.lengthCm),
@@ -486,10 +514,26 @@ function stateFromRug(rug: SerializedRug): EditorState {
     stock: String(rug.stock),
     status: rug.status,
     isMadeToOrder: rug.isMadeToOrder,
+    bespokePriceUnit: rug.bespokePriceUnit ?? "M2",
+    bespokeColorPrices: rug.bespokeColorPrices.length
+      ? rug.bespokeColorPrices.map((color) => ({
+          id: color.id,
+          nameFr: color.nameFr,
+          nameEn: color.nameEn ?? "",
+          nameAr: color.nameAr ?? "",
+          priceMad: String(color.priceMad),
+        }))
+      : [newColorPrice()],
     photos: [...rug.photos],
     photosText: rug.photos.join("\n"),
     videoUrl: rug.videoUrl ?? "",
     certificateId: rug.certificateId ?? "",
+    colorFr: rug.colorFr ?? "",
+    colorEn: rug.colorEn ?? "",
+    colorAr: rug.colorAr ?? "",
+    sizeFr: rug.sizeFr ?? "200 × 300 cm",
+    sizeEn: rug.sizeEn ?? "200 × 300 cm",
+    sizeAr: rug.sizeAr ?? "200 × 300 سم",
   };
 }
 
@@ -583,8 +627,17 @@ function RugEditorModal({
     setForm(rug ? stateFromRug(rug) : emptyState(artisans));
   }, [artisans, open, rug]);
 
-  function set<K extends keyof EditorState>(key: K, value: EditorState[K]) {
-    setForm((current) => ({ ...current, [key]: value }));
+  function set<K extends keyof EditorState>(
+    key: K,
+    value: EditorState[K] | ((current: EditorState[K]) => EditorState[K]),
+  ) {
+    setForm((current) => ({
+      ...current,
+      [key]:
+        typeof value === "function"
+          ? (value as (previous: EditorState[K]) => EditorState[K])(current[key])
+          : value,
+    }));
   }
 
   function handleAddUrl() {
@@ -692,11 +745,66 @@ function RugEditorModal({
     ? Math.round(Number(form.priceMad) * rates.USD * 100) / 100
     : 0;
 
+  const bespokeUnit: BespokePriceUnit | null = form.isMadeToOrder
+    ? form.bespokePriceUnit || null
+    : null;
+
+  const cleanColorPrices: BespokeColorPrice[] = form.bespokeColorPrices.flatMap(
+    (color) => {
+      const nameFr = color.nameFr.trim();
+      const priceMad = Number(color.priceMad);
+      if (!nameFr || !Number.isFinite(priceMad) || priceMad <= 0) return [];
+      return [
+        {
+          id: color.id,
+          nameFr,
+          nameEn: color.nameEn.trim() || nameFr,
+          nameAr: color.nameAr.trim() || undefined,
+          priceMad: Math.round(priceMad * 100) / 100,
+        },
+      ];
+    },
+  );
+
+  const bespokeColors: BespokeColorPrice[] = form.isMadeToOrder
+    ? cleanColorPrices
+    : [];
+  const fallbackQuote = bespokeUnit && bespokeColors.length > 0
+    ? bespokeQuoteMad(
+        bespokeUnit,
+        bespokeColors[0].priceMad,
+        Number(form.widthCm),
+        Number(form.lengthCm),
+      )
+    : 1;
+  const priceMadValue =
+    Number(form.priceMad) > 0 ? Number(form.priceMad) : Math.max(1, fallbackQuote);
+
+  function updateColorPrice(id: string, patch: Partial<EditorColorPrice>) {
+    setForm((current) => ({
+      ...current,
+      bespokeColorPrices: current.bespokeColorPrices.map((color) =>
+        color.id === id ? { ...color, ...patch } : color,
+      ),
+    }));
+  }
+
   async function submit(event: React.FormEvent) {
     event.preventDefault();
 
     if (photos.length > 10) {
       setError("Un tapis peut avoir au maximum 10 photos.");
+      return;
+    }
+
+    if (form.isMadeToOrder && (!bespokeUnit || bespokeColors.length === 0)) {
+      setError(
+        t(
+          "Sur-mesure actif : choisissez une unité et ajoutez au moins une couleur avec son prix.",
+          "Bespoke enabled: choose a unit and add at least one colour with its price.",
+          "عند تفعيل الحسبية: اختر وحدة وأضف لوناً واحداً على الأقل مع ثمنه.",
+        ),
+      );
       return;
     }
 
@@ -707,7 +815,6 @@ function RugEditorModal({
       nameFr: form.nameFr,
       nameEn: form.nameEn,
       nameAr: form.nameAr.trim() || null,
-      type: form.type,
       artisanId: form.artisanId,
       widthCm: Number(form.widthCm),
       lengthCm: Number(form.lengthCm),
@@ -722,7 +829,7 @@ function RugEditorModal({
       storyFr: form.storyFr,
       storyEn: form.storyEn,
       storyAr: form.storyAr.trim() || null,
-      priceMad: Number(form.priceMad),
+      priceMad: priceMadValue,
       ...(form.priceEur.trim()
         ? { priceEur: Number(form.priceEur) }
         : {}),
@@ -732,11 +839,19 @@ function RugEditorModal({
       stock: Number(form.stock),
       status: form.status,
       isMadeToOrder: form.isMadeToOrder,
+      bespokePriceUnit: bespokeUnit,
+      bespokeColorPrices: bespokeColors,
       photos,
       videoUrl: form.videoUrl.trim(),
       ...(form.certificateId.trim()
         ? { certificateId: form.certificateId.trim() }
         : {}),
+      colorFr: form.colorFr.trim() || null,
+      colorEn: form.colorEn.trim() || null,
+      colorAr: form.colorAr.trim() || null,
+      sizeFr: form.sizeFr.trim() || null,
+      sizeEn: form.sizeEn.trim() || null,
+      sizeAr: form.sizeAr.trim() || null,
     };
 
     try {
@@ -843,38 +958,6 @@ function RugEditorModal({
               </label>
 
               <label className="block">
-                <span className="field-label">Type</span>
-                <select
-                  value={form.type}
-                  onChange={(event) =>
-                    set("type", event.target.value as RugType)
-                  }
-                  className="field"
-                >
-                  {RUG_TYPES.map((type) => (
-                    <option key={type.value} value={type.value}>
-                      {type.label}
-                    </option>
-                  ))}
-                </select>
-              </label>
-              <label className="block">
-                <span className="field-label">Artisan</span>
-                <select
-                  required
-                  value={form.artisanId}
-                  onChange={(event) => set("artisanId", event.target.value)}
-                  className="field"
-                >
-                  {artisans.map((artisan) => (
-                    <option key={artisan.id} value={artisan.id}>
-                      {artisan.nameFr} — {artisan.village}
-                    </option>
-                  ))}
-                </select>
-              </label>
-
-              <label className="block">
                 <span className="field-label">Largeur (cm)</span>
                 <input
                   required
@@ -947,6 +1030,66 @@ function RugEditorModal({
               </label>
 
               <label className="block">
+                <span className="field-label">Couleur (FR)</span>
+                <input
+                  minLength={2}
+                  value={form.colorFr}
+                  onChange={(event) => set("colorFr", event.target.value)}
+                  className="field"
+                />
+              </label>
+              <label className="block">
+                <span className="field-label">Couleur (EN)</span>
+                <input
+                  minLength={2}
+                  value={form.colorEn}
+                  onChange={(event) => set("colorEn", event.target.value)}
+                  className="field"
+                />
+              </label>
+              <label className="block">
+                <span className="field-label">Couleur (AR)</span>
+                <input
+                  minLength={2}
+                  value={form.colorAr}
+                  onChange={(event) => set("colorAr", event.target.value)}
+                  className="field"
+                />
+              </label>
+              <label className="block">
+                <span className="field-label">Taille / Dimensions (FR)</span>
+                <input
+                  required
+                  type="text"
+                  value={form.sizeFr}
+                  onChange={(event) => set("sizeFr", event.target.value)}
+                  className="field"
+                  placeholder="ex: 200 × 300 cm"
+                />
+              </label>
+              <label className="block">
+                <span className="field-label">Taille / Dimensions (EN)</span>
+                <input
+                  required
+                  type="text"
+                  value={form.sizeEn}
+                  onChange={(event) => set("sizeEn", event.target.value)}
+                  className="field"
+                  placeholder="ex: 200 × 300 cm"
+                />
+              </label>
+              <label className="block">
+                <span className="field-label">Taille / Dimensions (AR)</span>
+                <input
+                  required
+                  type="text"
+                  value={form.sizeAr}
+                  onChange={(event) => set("sizeAr", event.target.value)}
+                  className="field"
+                  placeholder="مثال: 200 × 300 سم"
+                />
+              </label>
+              <label className="block">
                 <span className="field-label">Village d’origine</span>
                 <input
                   required
@@ -972,14 +1115,16 @@ function RugEditorModal({
               <p className="field-label">Prix</p>
               <div className="grid gap-3 sm:grid-cols-3">
                 <label className="block">
-                  <span className="text-[0.66rem] text-muted">MAD (base)</span>
+                  <span className="text-[0.66rem] text-muted">
+                    MAD (base, auto si vide)
+                  </span>
                   <input
-                    required
                     type="number"
                     step="0.01"
                     min={1}
                     value={form.priceMad}
                     onChange={(event) => set("priceMad", event.target.value)}
+                    placeholder={fallbackQuote ? String(fallbackQuote) : "—"}
                     className="field mt-1"
                   />
                 </label>
@@ -1054,6 +1199,137 @@ function RugEditorModal({
                 <span className="text-xs text-ink">Sur-mesure possible</span>
               </label>
             </div>
+
+            {form.isMadeToOrder ? (
+              <section className="rounded-2xl border border-terracotta/30 bg-terracotta/[0.04] p-4">
+                <div className="flex items-start gap-2.5">
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-background text-terracotta">
+                    <Sparkles className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <p className="field-label">Tarification sur mesure</p>
+                    <p className="mt-1 text-[0.68rem] leading-relaxed text-muted">
+                      {t(
+                        "Définissez l’unité de calcul et un prix pour chaque couleur. Le client verra cette grille sur la page sur-mesure.",
+                        "Set the pricing unit and one rate per colour. The client will see this grid on the bespoke page.",
+                        "حدد وحدة الحساب وثمناً لكل لون. سيرى الزبون هذا الجدول في صفحة الحسبية.",
+                      )}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-4 grid gap-3 sm:grid-cols-[1fr_auto] sm:items-end">
+                  <label className="block">
+                    <span className="field-label">{t("Unité de prix", "Price unit", "وحدة الثمن")}</span>
+                    <select
+                      value={form.bespokePriceUnit}
+                      onChange={(event) =>
+                        set(
+                          "bespokePriceUnit",
+                          event.target.value as BespokePriceUnit,
+                        )
+                      }
+                      className="field mt-1"
+                    >
+                      <option value="M2">MAD / m²</option>
+                      <option value="CM2">MAD / cm²</option>
+                    </select>
+                  </label>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      set("bespokeColorPrices", [
+                        ...form.bespokeColorPrices,
+                        newColorPrice(),
+                      ])
+                    }
+                    className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-terracotta/40 bg-background px-4 py-2.5 text-xs font-semibold text-terracotta transition hover:bg-terracotta/10"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    {t("Ajouter une couleur", "Add colour", "أضف لوناً")}
+                  </button>
+                </div>
+
+                <div className="mt-4 space-y-2">
+                  {form.bespokeColorPrices.map((color, index) => (
+                    <div
+                      key={color.id}
+                      className="grid gap-2 rounded-xl border border-line/70 bg-background p-3 sm:grid-cols-[1fr_1fr_1fr_0.75fr_auto]"
+                    >
+                      <label className="block">
+                        <span className="text-[0.62rem] text-muted">Couleur (FR)</span>
+                        <input
+                          required
+                          value={color.nameFr}
+                          onChange={(event) =>
+                            updateColorPrice(color.id, { nameFr: event.target.value })
+                          }
+                          placeholder={`Couleur ${index + 1}`}
+                          className="field mt-1"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-[0.62rem] text-muted">Couleur (EN)</span>
+                        <input
+                          value={color.nameEn}
+                          onChange={(event) =>
+                            updateColorPrice(color.id, { nameEn: event.target.value })
+                          }
+                          className="field mt-1"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-[0.62rem] text-muted">Couleur (AR)</span>
+                        <input
+                          value={color.nameAr}
+                          onChange={(event) =>
+                            updateColorPrice(color.id, { nameAr: event.target.value })
+                          }
+                          className="field mt-1"
+                        />
+                      </label>
+                      <label className="block">
+                        <span className="text-[0.62rem] text-muted">Prix (MAD)</span>
+                        <input
+                          required
+                          type="number"
+                          min={0.01}
+                          step="0.01"
+                          value={color.priceMad}
+                          onChange={(event) =>
+                            updateColorPrice(color.id, { priceMad: event.target.value })
+                          }
+                          className="field mt-1"
+                        />
+                      </label>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          set("bespokeColorPrices", (current) =>
+                            current.length === 1
+                              ? current
+                              : current.filter((item) => item.id !== color.id),
+                          )
+                        }
+                        disabled={form.bespokeColorPrices.length === 1}
+                        aria-label={t("Supprimer la couleur", "Remove colour", "حذف اللون")}
+                        className="grid h-9 w-9 place-items-center self-end rounded-xl border border-line text-muted transition hover:border-red-400 hover:text-red-600 disabled:opacity-30"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+
+                <p className="mt-3 text-[0.62rem] leading-relaxed text-muted">
+                  {t(
+                    "Si plusieurs couleurs sont choisies par le client, le tarif le plus élevé s’applique.",
+                    "When the client selects several colours, the highest rate applies.",
+                    "عند اختيار عدة ألوان من طرف الزبون، يُطبق أعلى ثمن.",
+                  )}
+                </p>
+              </section>
+            ) : null}
 
             <div className="grid gap-4 sm:grid-cols-2">
               <label className="block">

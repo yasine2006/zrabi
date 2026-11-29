@@ -47,11 +47,22 @@ export async function PATCH(
     }
 
     const rates = await getCurrencyRates();
-    const { photos, status, priceMad, priceEur, priceUsd, ...rest } = input;
+    const {
+      photos,
+      status,
+      priceMad,
+      priceEur,
+      priceUsd,
+      bespokeColorPrices,
+      ...rest
+    } = input;
 
     const data: Prisma.RugUncheckedUpdateInput = {
       ...rest,
       ...(photos ? { photos } : {}),
+      ...(bespokeColorPrices !== undefined
+        ? { bespokeColorPrices: bespokeColorPrices ?? Prisma.JsonNull }
+        : {}),
     };
 
     if (priceMad !== undefined) {

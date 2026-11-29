@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 const ORDER_INCLUDE = {
   items: {
     include: {
-      rug: { select: { slug: true, photos: true, type: true } },
+      rug: { select: { slug: true, photos: true, originRegion: true } },
     },
     orderBy: { createdAt: "asc" as const },
   },

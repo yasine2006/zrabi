@@ -1,8 +1,6 @@
 import { HomeView } from "@/components/pages/HomeView";
-import {
-  getStorefrontArtisans,
-  getStorefrontRugs,
-} from "@/lib/storefront";
+import { getPublishedBlogPosts } from "@/lib/blog-server";
+import { getStorefrontRugs } from "@/lib/storefront";
 
 /**
  * The storefront must reflect live stock and 15-minute reservations, so the
@@ -11,10 +9,10 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
-  const [rugs, artisans] = await Promise.all([
+  const [rugs, journalPosts] = await Promise.all([
     getStorefrontRugs(),
-    getStorefrontArtisans(),
+    getPublishedBlogPosts(3),
   ]);
 
-  return <HomeView rugs={rugs} artisan={artisans[0] ?? null} />;
+  return <HomeView rugs={rugs} journalPosts={journalPosts} />;
 }

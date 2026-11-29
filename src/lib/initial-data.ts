@@ -1,4 +1,5 @@
 import type { SerializedRug } from "@/lib/api/serializers";
+import { defaultBespokeColorPrices } from "@/lib/bespoke";
 import type { CurrencyCode } from "@/lib/money";
 
 /**
@@ -11,13 +12,6 @@ import type { CurrencyCode } from "@/lib/money";
  * replacing the fallback with the API response is invisible to the shopper.
  */
 
-export type InitialRugType =
-  | "BENI_OURAIN"
-  | "AZILAL"
-  | "BOUCHEROUITE"
-  | "KILIM"
-  | "HANBEL";
-
 export type InitialRugStatus = "AVAILABLE" | "RESERVED" | "SOLD";
 
 export interface InitialRug {
@@ -27,7 +21,6 @@ export interface InitialRug {
   nameFr: string;
   nameEn: string;
   nameAr: string;
-  type: InitialRugType;
   widthCm: number;
   lengthCm: number;
   weightKg: number;
@@ -54,6 +47,12 @@ export interface InitialRug {
   viewCount?: number;
   reservedUntil?: string | null;
   createdAt?: string;
+  colorFr?: string;
+  colorEn?: string;
+  colorAr?: string;
+  sizeFr?: string;
+  sizeEn?: string;
+  sizeAr?: string;
 }
 
 /** Units of currency obtained for 1 MAD. Kept in sync with the seed. */
@@ -82,7 +81,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Atlas Neige",
     nameEn: "Atlas Snow",
     nameAr: "ثلج الأطلس",
-    type: "BENI_OURAIN",
     widthCm: 200,
     lengthCm: 300,
     weightKg: 12.5,
@@ -92,7 +90,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Aït Bouguemez",
     originRegion: "Middle Atlas",
     originAr: "الأطلس المتوسط",
-    artisanName: "Fatima Ait Bouzid",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Un Beni Ourain de salon, tissé en laine vierge sur un métier vertical. Les lignes de losanges noirs racontent, dit-on, la carte des chemins de transhumance entre les villages du plateau. La laine haute et dense garde la chaleur en hiver et respire en été.",
     storyAr:
@@ -111,6 +109,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0001",
     craftingDays: 62,
     viewCount: 412,
+    colorFr: "Laine naturelle, losanges noirs",
+    colorEn: "Natural wool, black diamonds",
+    colorAr: "صوف طبيعي، معينات سوداء",
     createdAt: "2026-01-08T10:00:00.000Z",
   },
   {
@@ -120,7 +121,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Lune Berbère",
     nameEn: "Berber Moon",
     nameAr: "قمر أمازيغي",
-    type: "BENI_OURAIN",
     widthCm: 150,
     lengthCm: 250,
     weightKg: 8.2,
@@ -130,7 +130,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Aït Bouguemez",
     originRegion: "Middle Atlas",
     originAr: "الأطلس المتوسط",
-    artisanName: "Fatima Ait Bouzid",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Une pièce de format couloir ou chambre, au dessin plus aéré que celui des grands Beni Ourain. Les frises latérales reprennent le motif de la lune, protecteur du foyer dans la tradition berbère. La trame en coton naturel lui donne une souplesse immédiate.",
     storyAr:
@@ -149,6 +149,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0002",
     craftingDays: 48,
     viewCount: 356,
+    colorFr: "Laine naturelle et charbon",
+    colorEn: "Natural wool and charcoal",
+    colorAr: "صوف طبيعي وفحم",
     reservedUntil: FALLBACK_RESERVATION,
     createdAt: "2026-01-19T10:00:00.000Z",
   },
@@ -159,7 +162,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Jardin d'Azilal",
     nameEn: "Azilal Garden",
     nameAr: "حديقة أزيلال",
-    type: "AZILAL",
     widthCm: 160,
     lengthCm: 240,
     weightKg: 7.8,
@@ -169,7 +171,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Demnate",
     originRegion: "Middle Atlas",
     originAr: "الأطلس المتوسط",
-    artisanName: "Fatima Ait Bouzid",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Les Azilal se reconnaissent à leurs aplats de couleur libre, sans dessin préalable. Ici, l'indigo, le safran et la garance dessinent un jardin abstrait : chaque tisseuse y sème ses propres fleurs. Une pièce unique, signée au dos.",
     storyAr:
@@ -188,6 +190,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0003",
     craftingDays: 48,
     viewCount: 289,
+    colorFr: "Terracotta, safran et ivoire",
+    colorEn: "Terracotta, saffron and ivory",
+    colorAr: "طيني وزعفران وعاجي",
     createdAt: "2026-02-02T10:00:00.000Z",
   },
   {
@@ -197,7 +202,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Sentier de l'Atlas",
     nameEn: "Atlas Path",
     nameAr: "طريق الأطلس",
-    type: "AZILAL",
     widthCm: 85,
     lengthCm: 300,
     weightKg: 6.4,
@@ -207,7 +211,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Demnate",
     originRegion: "Middle Atlas",
     originAr: "الأطلس المتوسط",
-    artisanName: "Fatima Ait Bouzid",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Un couloir tissé comme un chemin de montagne : bandes de safran et d'écru, ponctuées de losanges grenat. Le format étroit était traditionnellement posé le long des murs de terre des maisons du Doukkala. Il structure aujourd'hui les entrées contemporaines.",
     storyAr:
@@ -226,6 +230,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0004",
     craftingDays: 40,
     viewCount: 198,
+    colorFr: "Safran, écru et grenat",
+    colorEn: "Saffron, ecru and garnet",
+    colorAr: "زعفران وبني محمر",
     createdAt: "2026-02-14T10:00:00.000Z",
   },
   {
@@ -235,7 +242,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Confettis de Chichaoua",
     nameEn: "Chichaoua Confetti",
     nameAr: "أزهار شيشاوة",
-    type: "BOUCHEROUITE",
     widthCm: 120,
     lengthCm: 180,
     weightKg: 4.2,
@@ -245,7 +251,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Chichaoua",
     originRegion: "Haouz",
     originAr: "الحوز",
-    artisanName: "Aïcha El Moudden",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Le boucherouite est né de la nécessité : là où la laine manquait, les femmes ont tissé les chutes de vêtements. Ce tapis d'appoint réunit coton, acrylique et vieux draps dans une explosion de rose, de turquoise et de jaune. Chaque lavage intensifie ses couleurs.",
     storyAr:
@@ -264,6 +270,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0005",
     craftingDays: 22,
     viewCount: 244,
+    colorFr: "Rose, turquoise et jaune",
+    colorEn: "Pink, turquoise and yellow",
+    colorAr: "وردي وفيروزي وأصفر",
     createdAt: "2026-03-03T10:00:00.000Z",
   },
   {
@@ -273,7 +282,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Roseraie du Haouz",
     nameEn: "Haouz Rose Garden",
     nameAr: "حديقة ورود الحوز",
-    type: "BOUCHEROUITE",
     widthCm: 150,
     lengthCm: 210,
     weightKg: 5.6,
@@ -283,7 +291,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Chichaoua",
     originRegion: "Haouz",
     originAr: "الحوز",
-    artisanName: "Aïcha El Moudden",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Inspirée des roseraies qui bordent l'oued Tensift, cette pièce marie rose poudré, ivoire et rouge profond. Les irrégularités de trame sont volontaires : elles rappellent que le tapis a été noué à la main, sans gabarit, sur plusieurs semaines.",
     storyAr:
@@ -302,6 +310,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0006",
     craftingDays: 28,
     viewCount: 167,
+    colorFr: "Vert sauge, écru et rouille",
+    colorEn: "Sage green, ecru and rust",
+    colorAr: "أخضر مريمي وعاجي وصدئي",
     createdAt: "2026-03-17T10:00:00.000Z",
   },
   {
@@ -311,7 +322,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Ocre de Tahannaout",
     nameEn: "Tahannaout Ochre",
     nameAr: "أُكْر تاحناوت",
-    type: "KILIM",
     widthCm: 170,
     lengthCm: 260,
     weightKg: 6.8,
@@ -321,7 +331,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Tahannaout",
     originRegion: "High Atlas",
     originAr: "الأطلس الكبير",
-    artisanName: "Khadija Ait Oussaden",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Un kilim tissé à plat, sans velours, dont la trame est serrée au peigne. L'ocre dominant provient de la garance cultivée dans la vallée ; le noir profond, de l'écorce de grenade. Les motifs de peignes et de losanges ouverts rappellent les tapisseries des Aït Oussaden.",
     storyAr:
@@ -340,6 +350,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0007",
     craftingDays: 55,
     viewCount: 322,
+    colorFr: "Ocre, noir et blanc cassé",
+    colorEn: "Ochre, black and off-white",
+    colorAr: "مغرة وأسود وأبيض مكسور",
     createdAt: "2026-04-05T10:00:00.000Z",
   },
   {
@@ -349,7 +362,6 @@ export const INITIAL_RUGS: InitialRug[] = [
     nameFr: "Nuit de l'Ourika",
     nameEn: "Ourika Night",
     nameAr: "ليلة أوريكا",
-    type: "HANBEL",
     widthCm: 160,
     lengthCm: 280,
     weightKg: 9.1,
@@ -359,7 +371,7 @@ export const INITIAL_RUGS: InitialRug[] = [
     originVillage: "Tahannaout",
     originRegion: "High Atlas",
     originAr: "الأطلس الكبير",
-    artisanName: "Khadija Ait Oussaden",
+    artisanName: "Yamna Amhrouch",
     storyFr:
       "Le hanbel est le tapis de vie des maisons du Haut Atlas : tissé à plat, réversible, assez robuste pour la terre battue comme pour le salon. Celui-ci associe bandes indigo et écru, avec une bordure de motifs protecteurs. Il se retourne au fil des saisons.",
     storyAr:
@@ -378,6 +390,9 @@ export const INITIAL_RUGS: InitialRug[] = [
     certificateId: "ZA-CERT-2026-0008",
     craftingDays: 44,
     viewCount: 275,
+    colorFr: "Indigo et écru",
+    colorEn: "Indigo and ecru",
+    colorAr: "نيلي وعاجي",
     createdAt: "2026-04-21T10:00:00.000Z",
   },
 ];
@@ -406,7 +421,6 @@ export function toStoreRug(rug: InitialRug): SerializedRug {
     nameFr: rug.nameFr,
     nameEn: rug.nameEn,
     nameAr: rug.nameAr ?? null,
-    type: rug.type,
     widthCm: rug.widthCm,
     lengthCm: rug.lengthCm,
     weightKg: rug.weightKg,
@@ -435,6 +449,14 @@ export function toStoreRug(rug: InitialRug): SerializedRug {
     videoUrl: null,
     certificateId: rug.certificateId,
     artisanId: `artisan-${slugify(rug.artisanName)}`,
+    colorFr: rug.colorFr ?? null,
+    colorEn: rug.colorEn ?? null,
+    colorAr: rug.colorAr ?? null,
+    sizeFr: rug.sizeFr ?? `${rug.widthCm} × ${rug.lengthCm} cm`,
+    sizeEn: rug.sizeEn ?? `${rug.widthCm} × ${rug.lengthCm} cm`,
+    sizeAr: rug.sizeAr ?? `${rug.widthCm} × ${rug.lengthCm} سم`,
+    bespokePriceUnit: rug.isMadeToOrder ? "M2" : null,
+    bespokeColorPrices: rug.isMadeToOrder ? defaultBespokeColorPrices() : [],
     createdAt,
     updatedAt: createdAt,
     artisan: null,
@@ -446,46 +468,18 @@ export const INITIAL_STORE_RUGS: SerializedRug[] = INITIAL_RUGS.map(toStoreRug);
 
 export const INITIAL_ARTISANS = [
   {
-    id: "artisan-fatima-ait-bouzid",
-    slug: "fatima-ait-bouzid",
-    nameFr: "Fatima Ait Bouzid",
-    nameEn: "Fatima Ait Bouzid",
+    id: "artisan-yamna-amhrouch",
+    slug: "yamna-amhrouch",
+    nameFr: "Yamna Amhrouch",
+    nameEn: "Yamna Amhrouch",
     bioFr:
-      "Née à Aït Bouguemez, dans le Moyen Atlas, Fatima tisse depuis l'âge de quatorze ans. Elle perpétue les motifs en losange des Beni Ourain, transmis par sa grand-mère, et signe aujourd'hui des pièces en laine vierge pour des collectionneurs du monde entier.",
+      "Yamna Amhrouch, née en 1950, tisse à la main depuis son plus jeune âge. Elle perpétue le geste des tisserandes du Moyen Atlas et travaille la laine sans machine. Tanakra Atlas s'appuie sur son savoir-faire et sur l'histoire transmise par les femmes marocaines qui, depuis 1921, tissent et font vivre les tapis de l'Atlas.",
     bioEn:
-      "Born in Aït Bouguemez in the Middle Atlas, Fatima has been weaving since she was fourteen. She keeps alive the diamond motifs of the Beni Ourain, handed down by her grandmother, and now creates undyed wool pieces for collectors around the world.",
-    village: "Aït Bouguemez",
-    region: "Moyen Atlas — Province d'Azilal",
-    photoUrl: "/images/artisans/fatima-weaving.jpg",
-    craftSince: 1987,
-  },
-  {
-    id: "artisan-khadija-ait-oussaden",
-    slug: "khadija-ait-oussaden",
-    nameFr: "Khadija Ait Oussaden",
-    nameEn: "Khadija Ait Oussaden",
-    bioFr:
-      "Installée à Tahannaout, au pied du Haut Atlas, Khadija est spécialiste du kilim et du hanbel. Elle teint elle-même ses laines avec des écorces de grenade et de la garance, puis compose des trames géométriques inspirées des tapis de la vallée de l'Ourika.",
-    bioEn:
-      "Based in Tahannaout at the foot of the High Atlas, Khadija specialises in kilim and hanbel flatweaves. She dyes her own wool with pomegranate peel and madder root, then composes geometric patterns inspired by the rugs of the Ourika valley.",
-    village: "Tahannaout",
-    region: "Haut Atlas — Al Haouz",
-    photoUrl: "/images/artisans/traditional-loom.jpg",
-    craftSince: 1994,
-  },
-  {
-    id: "artisan-aicha-el-moudden",
-    slug: "aicha-el-moudden",
-    nameFr: "Aïcha El Moudden",
-    nameEn: "Aicha El Moudden",
-    bioFr:
-      "Dans la plaine du Haouz, près de Chichaoua, Aïcha transforme chutes de tissus et fibres recyclées en boucherouites éclatantes. Son atelier réunit huit tisserandes et reverse une part de chaque vente à l'école du village.",
-    bioEn:
-      "In the Haouz plain near Chichaoua, Aïcha transforms fabric scraps and recycled fibres into vibrant boucherouite rugs. Her workshop brings together eight weavers and donates part of every sale to the local village school.",
-    village: "Chichaoua",
-    region: "Plaine du Haouz",
-    photoUrl: "/images/artisans/carpet-women.jpg",
-    craftSince: 2005,
+      "Yamna Amhrouch, born in 1950, has woven by hand since she was a child. She carries on the hand-weaving gestures of the Middle Atlas women and works wool without a machine. Tanakra Atlas draws on her craft and on a history carried by Moroccan women who, since 1921, have woven and kept Atlas rugs alive.",
+    village: "À préciser",
+    region: "À préciser",
+    photoUrl: "/images/artisans/yamna-amhrouch.jpg",
+    craftSince: undefined,
   },
 ];
 
@@ -501,8 +495,8 @@ export function getInitialRugBySku(sku: string): InitialRug | undefined {
   return INITIAL_RUGS.find((rug) => rug.sku === sku);
 }
 
-export function getInitialRugsByType(
-  type: InitialRugType,
-): InitialRug[] {
-  return INITIAL_RUGS.filter((rug) => rug.type === type);
+export function getInitialRugsByRegion(region: string): InitialRug[] {
+  return INITIAL_RUGS.filter(
+    (rug) => rug.originRegion.toLowerCase() === region.toLowerCase(),
+  );
 }

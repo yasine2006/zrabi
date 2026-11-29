@@ -2,26 +2,22 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { JsonLd, breadcrumbJsonLd } from "@/components/seo/JsonLd";
 import { BlogPostView } from "@/components/pages/BlogPostView";
+import { blogExcerpt, blogTitle } from "@/lib/blog";
 import {
-  BLOG_POSTS,
-  blogExcerpt,
-  blogTitle,
-  getBlogPost,
-  getRelatedPosts,
-} from "@/lib/blog";
+  getPublishedBlogPost,
+  getPublishedBlogPosts,
+} from "@/lib/blog-server";
 import { getServerLocale } from "@/lib/i18n-server";
 
 interface BlogPostPageProps {
   params: { slug: string };
 }
 
-export function generateStaticParams() {
-  return BLOG_POSTS.map((post) => ({ slug: post.slug }));
-}
-
-export function generateMetadata({ params }: BlogPostPageProps): Metadata {
+export async function generateMetadata({
+  params,
+}: BlogPostPageProps): Promise<Metadata> {
   const locale = getServerLocale();
-  const post = getBlogPost(params.slug);
+  const post = await getPublishedBlogPost(params.slug);
 
   if (!post) {
     return { title: "Article introuvable" };
@@ -49,9 +45,9 @@ export function generateMetadata({ params }: BlogPostPageProps): Metadata {
   };
 }
 
-export default function BlogPostPage({ params }: BlogPostPageProps) {
+export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const locale = getServerLocale();
-  const post = getBlogPost(params.slug);
+  const post = await getPublishedBlogPost(params.slug);
 
   if (!post) notFound();
 
@@ -80,11 +76,15 @@ export default function BlogPostPage({ params }: BlogPostPageProps) {
     { name: blogTitle(post, locale), path: `/blog/${post.slug}` },
   ]);
 
+  const related = (await getPublishedBlogPosts(4))
+    .filter((item) => item.slug !== post.slug)
+    .slice(0, 2);
+
   return (
     <>
       <JsonLd data={articleJsonLd} />
       <JsonLd data={breadcrumb} />
-      <BlogPostView post={post} related={getRelatedPosts(post.slug)} />
+      <BlogPostView post={post} related={related} />
     </>
   );
 }

@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
-import { ShopView } from "@/components/pages/ShopView";
-import { RUG_TYPES, type RugTypeValue } from "@/lib/i18n";
+import { ShopView, macroRegion } from "@/components/pages/ShopView";
 import { getStorefrontRugs } from "@/lib/storefront";
 import { getServerLocale } from "@/lib/i18n-server";
 
@@ -10,17 +9,17 @@ const SHOP_META: Record<string, { title: string; description: string }> = {
   fr: {
     title: "Boutique — tapis marocains faits main",
     description:
-      "Découvrez les tapis Beni Ourain, Azilal, Boucherouite, Kilim et Hanbel disponibles. Chaque pièce est unique, certifiée et expédiée dans le monde entier.",
+      "Découvrez nos tapis marocains faits main, classés par région de l’Atlas. Chaque pièce est unique, certifiée et expédiée dans le monde entier.",
   },
   en: {
     title: "Shop — handmade Moroccan rugs",
     description:
-      "Discover available Beni Ourain, Azilal, Boucherouite, Kilim and Hanbel rugs. Each piece is unique, certified and shipped worldwide.",
+      "Discover our handmade Moroccan rugs, grouped by Atlas region. Each piece is unique, certified and shipped worldwide.",
   },
   ar: {
     title: "المتجر — زرابي مغربية منسوجة يدوياً",
     description:
-      "اكتشف الزرابي المتاحة: بني وراين، أزيلال، بوشورويت، كليم وهنبل. كل قطعة فريدة، معتمدة، وتُشحن إلى جميع أنحاء العالم.",
+      "اكتشف زرابينا المغربية المنسوجة يدوياً، مرتبة حسب منطقة الأطلس. كل قطعة فريدة، معتمدة، وتُشحن إلى جميع أنحاء العالم.",
   },
 };
 
@@ -31,18 +30,24 @@ export function generateMetadata(): Metadata {
 }
 
 interface ShopPageProps {
-  searchParams: { type?: string };
+  searchParams: { region?: string };
 }
 
 export default async function ShopPage({ searchParams }: ShopPageProps) {
   const rugs = await getStorefrontRugs();
 
-  const requestedType = searchParams.type;
-  const initialType =
-    requestedType &&
-    RUG_TYPES.some((option) => option.value === requestedType)
-      ? (requestedType as RugTypeValue)
+  const requestedRegion = searchParams.region?.trim() || null;
+  const initialRegion =
+    requestedRegion &&
+    rugs.some((rug) => {
+      const normalized = requestedRegion.toLowerCase();
+      return (
+        rug.originRegion.toLowerCase() === normalized ||
+        macroRegion(rug.originRegion).toLowerCase() === normalized
+      );
+    })
+      ? requestedRegion
       : null;
 
-  return <ShopView rugs={rugs} initialType={initialType} />;
+  return <ShopView rugs={rugs} initialRegion={initialRegion} />;
 }

@@ -13,9 +13,7 @@ import {
   Hand,
   Layers,
   Mail,
-  MapPin,
   MessageCircle,
-  Quote,
   ShieldCheck,
   Sparkles,
   Sun,
@@ -26,27 +24,18 @@ import { useEffect, useMemo, useState } from "react";
 import { RugCard } from "@/components/RugCard";
 import { useStore } from "@/context/StoreContext";
 import type { SerializedRug } from "@/lib/api/serializers";
-import { RUG_TYPES, rugTypeLabel } from "@/lib/i18n";
-import type { StorefrontArtisan } from "@/lib/storefront";
+import { blogExcerpt, blogTitle, type BlogPost } from "@/lib/blog";
 import { cn } from "@/lib/utils";
 import { getSupportWhatsAppLink } from "@/lib/whatsapp";
 
 interface HomeViewProps {
   rugs: SerializedRug[];
-  artisan: StorefrontArtisan | null;
+  /** Published articles authored from the admin "Journal" tab. */
+  journalPosts: BlogPost[];
 }
 
 /** Authentic hero background: Moroccan Riad & Carpet Heritage */
 const HERO_IMAGE = "/images/hero/hero-moroccan-riad.jpg";
-
-/** Authentic verified photos for the 5 traditional Moroccan rug types */
-const DEFAULT_COLLECTION_IMAGES: Record<string, string> = {
-  BENI_OURAIN: "/images/collections/beni-ourain.jpg",
-  AZILAL: "/images/collections/azilal.jpg",
-  BOUCHEROUITE: "/images/collections/boucherouite.jpg",
-  KILIM: "/images/collections/kilim.jpg",
-  HANBEL: "/images/collections/hanbel.jpg",
-};
 
 const COLLECTION_DATA: Record<
   string,
@@ -116,19 +105,35 @@ const COLLECTION_DATA: Record<
   },
 };
 
-const DEFAULT_ARTISAN: StorefrontArtisan = {
-  id: "artisan-fatima-ait-bouzid",
-  slug: "fatima-ait-bouzid",
-  nameFr: "Fatima Ait Bouzid",
-  nameEn: "Fatima Ait Bouzid",
-  bioFr:
-    "Née à Aït Bouguemez dans le Moyen Atlas, Fatima tisse depuis l'âge de quatorze ans. Elle perpétue les motifs sacrés en losange des Beni Ourain, transmis de mère en fille sur son métier vertical en bois d'olivier.",
-  bioEn:
-    "Born in Aït Bouguemez in the Middle Atlas, Fatima has been weaving since she was fourteen. She keeps alive the diamond motifs of the Beni Ourain on her traditional olive-wood upright loom.",
-  village: "Aït Bouguemez",
-  region: "Moyen Atlas — Azilal",
-  photoUrl: "/images/artisans/fatima-weaving.jpg",
-  craftSince: 1987,
+/** Collections are now organised by Atlas region, not by rug type. */
+function macroRegion(region: string): string {
+  const value = region.toLowerCase();
+  if (value.includes("moyen atlas") || value.includes("middle atlas")) {
+    return "Moyen Atlas";
+  }
+  if (value.includes("haut atlas") || value.includes("high atlas")) {
+    return "Haut Atlas";
+  }
+  if (value.includes("haouz")) return "Haouz";
+  if (value.includes("ourika") || value.includes("tahannaout")) return "Ourika";
+  if (value.includes("taznakht")) return "Taznakht";
+  return region;
+}
+
+const REGION_IMAGE: Record<string, string> = {
+  "Moyen Atlas": "/images/collections/beni-ourain.jpg",
+  "Haut Atlas": "/images/collections/azilal.jpg",
+  Haouz: "/images/collections/boucherouite.jpg",
+  Ourika: "/images/collections/kilim.jpg",
+  Taznakht: "/images/collections/hanbel.jpg",
+};
+
+const REGION_META_KEY: Record<string, string> = {
+  "Moyen Atlas": "BENI_OURAIN",
+  "Haut Atlas": "AZILAL",
+  Haouz: "BOUCHEROUITE",
+  Ourika: "KILIM",
+  Taznakht: "HANBEL",
 };
 
 const fadeUp = {
@@ -136,15 +141,13 @@ const fadeUp = {
   visible: { opacity: 1, y: 0 },
 };
 
-export function HomeView({ rugs, artisan }: HomeViewProps) {
+export function HomeView({ rugs, journalPosts }: HomeViewProps) {
   const { t, locale } = useStore();
   const reduceMotion = useReducedMotion();
   const [email, setEmail] = useState("");
   const [subscribed, setSubscribed] = useState(false);
   const [newsletterBusy, setNewsletterBusy] = useState(false);
   const [newsletterError, setNewsletterError] = useState<string | null>(null);
-
-  const activeArtisan = artisan ?? DEFAULT_ARTISAN;
 
   const b2bWhatsAppLink = useMemo(() => {
     const text =
@@ -192,15 +195,35 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
 
   const featured = rugs.filter((rug) => rug.status !== "SOLD").slice(0, 4);
 
-  const collectionImages = useMemo(() => {
-    return RUG_TYPES.reduce<Record<string, string>>((map, type) => {
-      const foundRug = rugs.find((item) => item.type === type.value);
-      map[type.value] =
-        foundRug?.photos[0] ??
-        DEFAULT_COLLECTION_IMAGES[type.value] ??
-        "/images/hero/hero-souk.jpg";
-      return map;
-    }, {});
+  // Only articles created from the admin "Journal" tab are shown.
+  const journalCards = journalPosts.slice(0, 3).map((post) => ({
+    href: `/blog/${post.slug}`,
+    title: blogTitle(post, locale),
+    detail: blogExcerpt(post, locale),
+  }));
+
+  const collectionRegions = useMemo(() => {
+    const counts = new Map<string, number>();
+    rugs.forEach((rug) => {
+      const region = macroRegion(rug.originRegion);
+      counts.set(region, (counts.get(region) ?? 0) + 1);
+    });
+    return [...counts.entries()]
+      .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0]))
+      .map(([region, count]) => {
+        const foundRug = rugs.find(
+          (item) => macroRegion(item.originRegion) === region,
+        );
+        return {
+          region,
+          count,
+          image:
+            foundRug?.photos[0] ??
+            REGION_IMAGE[region] ??
+            "/images/hero/hero-souk.jpg",
+          meta: COLLECTION_DATA[REGION_META_KEY[region] ?? ""],
+        };
+      });
   }, [rugs]);
 
   const pillars = [
@@ -507,35 +530,31 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
           <div>
             <span className="inline-flex items-center gap-2 rounded-full border border-terracotta/30 bg-terracotta/10 px-3.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-terracotta">
               <Compass className="h-3.5 w-3.5" />
-              {t("Cinq Traditions de l'Atlas", "Five Atlas Traditions", "خمس تقاليد نسج")}
+              {t("Les Régions de l'Atlas", "Atlas Regions", "مناطق الأطلس")}
             </span>
             <h2 className="mt-4 max-w-xl font-serif text-4xl font-semibold tracking-[-0.03em] sm:text-[3.4rem] sm:leading-[1.02]">
               {t(
-                "Une collection, cinq écritures de laine.",
-                "One collection, five dialects of wool.",
-                "مجموعة واحدة، خمس لهجات من الصوف.",
+                "Une collection, plusieurs régions de laine.",
+                "One collection, many wool regions.",
+                "مجموعة واحدة، مناطق متعددة من الصوف.",
               )}
             </h2>
           </div>
           <p className="max-w-md text-sm leading-relaxed text-muted">
             {t(
-              "Chaque tribu possède son vocabulaire de symboles, sa texture de laine et ses nuances végétales. Explorez chaque style dans son authenticité.",
-              "Each tribe bears its unique vocabulary of symbols, wool weight and botanical hues. Explore every style in its untouched purity.",
-              "كل قبيلة تملك مفردات خاصة من الرموز والوبرة وتدرجات الأصباغ. اكتشف جمال كل تقليد بأصالته الكاملة.",
+              "Chaque région possède son vocabulaire de symboles, sa texture de laine et ses nuances végétales. Explorez chaque pièce dans son authenticité.",
+              "Each region bears its unique vocabulary of symbols, wool weight and botanical hues. Explore every piece in its untouched purity.",
+              "كل منطقة تملك مفردات خاصة من الرموز والوبرة وتدرجات الأصباغ. اكتشف كل قطعة بأصالته الكاملة.",
             )}
           </p>
         </div>
 
         {/* Bento grid layout */}
         <div className="mt-12 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4 lg:gap-5">
-          {RUG_TYPES.map((type, index) => {
-            const image = collectionImages[type.value];
-            const meta = COLLECTION_DATA[type.value];
-            const count = rugs.filter((rug) => rug.type === type.value).length;
-
+          {collectionRegions.map(({ region, count, image, meta }, index) => {
             return (
               <motion.div
-                key={type.value}
+                key={region}
                 initial={reduceMotion ? false : { opacity: 0, y: 18 }}
                 whileInView={{ opacity: 1, y: 0 }}
                 viewport={{ once: true, margin: "-50px" }}
@@ -547,12 +566,12 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
                 )}
               >
                 <Link
-                  href={`/shop?type=${type.value}`}
+                  href={`/shop?region=${encodeURIComponent(region)}`}
                   className="relative block h-full w-full"
                 >
                   <Image
                     src={image}
-                    alt={rugTypeLabel(type.value, locale)}
+                    alt={region}
                     fill
                     sizes={
                       index === 0
@@ -585,7 +604,7 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
                         index === 0 ? "text-3xl sm:text-5xl" : "text-2xl",
                       )}
                     >
-                      {rugTypeLabel(type.value, locale)}
+                      {region}
                     </h3>
 
                     <p className="mt-2 text-xs leading-relaxed text-white/80 line-clamp-2 sm:line-clamp-none">
@@ -724,107 +743,6 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
         </div>
       </section>
 
-      {/* --------------------------------------------------------------- ARTISAN */}
-      <section className="relative overflow-hidden bg-surface/50 py-24 sm:py-32 border-y border-line/70">
-        <div className="pointer-events-none absolute inset-0 bg-zellige opacity-30" />
-        <div className="container-page relative grid gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:items-center lg:gap-16">
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, x: -24 }}
-            whileInView={{ opacity: 1, x: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-            className="relative"
-          >
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[2.5rem] bg-wool shadow-card outline outline-1 outline-offset-[8px] outline-gold/30">
-              <Image
-                src={activeArtisan.photoUrl || "/images/artisans/fatima-weaving.jpg"}
-                alt={
-                  locale === "ar"
-                    ? activeArtisan.nameFr
-                    : locale === "en"
-                      ? activeArtisan.nameEn
-                      : activeArtisan.nameFr
-                }
-                fill
-                sizes="(min-width: 1024px) 42vw, 90vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-ink/75 via-transparent to-transparent" />
-              <div className="absolute inset-x-6 bottom-6 rounded-2xl bg-background/90 p-5 backdrop-blur-md border border-white/20 shadow-lift">
-                <p className="flex items-center gap-1.5 text-[0.64rem] font-bold uppercase tracking-[0.18em] text-terracotta">
-                  <MapPin className="h-3.5 w-3.5" />
-                  {activeArtisan.village} · {activeArtisan.region}
-                </p>
-                <p className="mt-1 font-serif text-2xl font-semibold text-ink">
-                  {locale === "ar"
-                    ? activeArtisan.nameFr
-                    : locale === "en"
-                      ? activeArtisan.nameEn
-                      : activeArtisan.nameFr}
-                </p>
-              </div>
-            </div>
-
-            <div className="absolute -right-4 -top-4 hidden rounded-2xl border border-line bg-background px-5 py-4 shadow-lift sm:block">
-              <p className="font-serif text-3xl font-bold text-terracotta">
-                {activeArtisan.craftSince
-                  ? new Date().getFullYear() - activeArtisan.craftSince
-                  : 35}+
-              </p>
-              <p className="text-[0.6rem] font-bold uppercase tracking-[0.18em] text-muted">
-                {t("ans de métier", "years of craft", "سنة من الخبرة")}
-              </p>
-            </div>
-          </motion.div>
-
-          <motion.div
-            initial={reduceMotion ? false : { opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, margin: "-80px" }}
-            transition={{ duration: 0.7 }}
-          >
-            <span className="inline-flex items-center gap-2 rounded-full border border-terracotta/30 bg-terracotta/10 px-3.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-terracotta">
-              <Sparkles className="h-3.5 w-3.5" />
-              {t("Derrière chaque nœud", "Behind Every Knot", "وراء كل عقدة")}
-            </span>
-            <Quote className="mt-6 h-10 w-10 text-gold/70" />
-            <blockquote className="mt-4 max-w-2xl font-serif text-[2.2rem] font-medium leading-[1.24] tracking-[-0.02em] sm:text-[2.8rem]">
-              {locale === "ar"
-                ? `« ${activeArtisan.bioFr} »`
-                : locale === "en"
-                  ? `“${activeArtisan.bioEn}”`
-                  : `« ${activeArtisan.bioFr} »`}
-            </blockquote>
-            <p className="mt-6 text-sm font-bold uppercase tracking-[0.16em] text-ink/80">
-              {locale === "en" ? activeArtisan.nameEn : activeArtisan.nameFr}
-            </p>
-            <p className="mt-1 text-xs text-muted">{activeArtisan.region}</p>
-
-            <div className="mt-8 grid grid-cols-3 gap-4 border-t border-line/80 pt-6">
-              {[
-                [t("Direct Atelier", "Direct Atelier", "مباشر من الورشة"), t("sans intermédiaire", "no middlemen", "دون وسيط")],
-                [t("Pièce Unique", "One of a Kind", "قطعة فريدة"), t("numérotée", "numbered", "مرقمة وموثقة")],
-                [t("Commerce Juste", "Fair Trade", "تجارة عادلة"), t("prix rémunérateur", "fair artisan wages", "أجر حرفي عادل")],
-              ].map(([title, detail]) => (
-                <div key={title}>
-                  <p className="text-xs font-bold uppercase tracking-[0.16em] text-terracotta">
-                    {title}
-                  </p>
-                  <p className="mt-1 text-[0.75rem] leading-relaxed text-muted">
-                    {detail}
-                  </p>
-                </div>
-              ))}
-            </div>
-
-            <Link href="/our-story" className="btn-ghost mt-8">
-              {t("Lire notre histoire complète", "Read our full story", "اقرأ قصتنا الكاملة")}
-              <ArrowUpRight className="h-4 w-4" />
-            </Link>
-          </motion.div>
-        </div>
-      </section>
-
       {/* --------------------------------------------------------------- JOURNAL */}
       <section className="container-page py-24 sm:py-32">
         <div className="grid gap-10 lg:grid-cols-[0.75fr_1.25fr] lg:gap-16">
@@ -852,43 +770,16 @@ export function HomeView({ rugs, artisan }: HomeViewProps) {
           </div>
 
           <div className="grid gap-5 sm:grid-cols-3">
-            {[
-              {
-                href: "/blog/beni-ourain-vs-azilal",
-                title: "Beni Ourain vs Azilal",
-                detail: t(
-                  "Deux familles légendaires, deux tempéraments de laine.",
-                  "Two legendary traditions, two temperaments of wool.",
-                  "عائلتان عريقتان، وطابعان مختلفان من الصوف.",
-                ),
-              },
-              {
-                href: "/blog/clean-a-moroccan-rug",
-                title: t(
-                  "Nettoyer son tapis",
-                  "How to clean your rug",
-                  "تنظيف الزربية المغربية",
-                ),
-                detail: t(
-                  "Le geste juste et naturel, sans jamais altérer la fibre.",
-                  "Gentle care rituals that protect the virgin lanolin.",
-                  "العناية الطبيعية الصحيحة دون إلحاق أي ضرر بالألياف.",
-                ),
-              },
-              {
-                href: "/blog/moroccan-rug-sizes-guide",
-                title: t(
-                  "Guide des dimensions",
-                  "Moroccan rug sizes guide",
-                  "دليل المقاسات للغرف",
-                ),
-                detail: t(
-                  "Trouver le format parfait qui ancre l'espace avec harmonie.",
-                  "Finding the proportion that anchors your space with grace.",
-                  "اختيار المقاس المناسب الذي يُكمل جمال وأبعاد مساحتك.",
-                ),
-              },
-            ].map((article, index) => (
+            {journalCards.length === 0 ? (
+              <p className="col-span-full rounded-2xl border border-dashed border-line bg-surface/40 px-6 py-10 text-center text-sm text-muted">
+                {t(
+                  "Les articles publiés depuis l’administration apparaîtront ici.",
+                  "Articles published from the admin will appear here.",
+                  "ستظهر المقالات المنشورة من لوحة التحكم هنا.",
+                )}
+              </p>
+            ) : null}
+            {journalCards.map((article, index) => (
               <Link
                 key={article.href}
                 href={article.href}

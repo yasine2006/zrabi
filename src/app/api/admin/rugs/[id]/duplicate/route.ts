@@ -49,14 +49,14 @@ export async function POST(
 
     const slug = await uniqueSlug(source.slug);
 
-    let sku = generateRugSku(source.type);
+    let sku = generateRugSku(source.originRegion);
     for (let attempt = 0; attempt < 8; attempt += 1) {
       const clash = await prisma.rug.findUnique({
         where: { sku },
         select: { id: true },
       });
       if (!clash) break;
-      sku = generateRugSku(source.type);
+      sku = generateRugSku(source.originRegion);
     }
 
     const created = await prisma.rug.create({
@@ -65,7 +65,6 @@ export async function POST(
         sku,
         nameFr: `${source.nameFr} (copie)`,
         nameEn: `${source.nameEn} (copy)`,
-        type: source.type,
         widthCm: source.widthCm,
         lengthCm: source.lengthCm,
         weightKg: source.weightKg,
@@ -82,6 +81,8 @@ export async function POST(
         stock: 1,
         status: RugStatus.AVAILABLE,
         isMadeToOrder: source.isMadeToOrder,
+        bespokePriceUnit: source.bespokePriceUnit,
+        bespokeColorPrices: source.bespokeColorPrices ?? [],
         photos: source.photos,
         videoUrl: source.videoUrl,
         certificateId: null,

@@ -67,10 +67,14 @@ export default async function RugPage({ params }: RugPageProps) {
   if (!rug) notFound();
 
   const sameFamily = allRugs.filter(
-    (item) => item.id !== rug.id && item.type === rug.type,
+    (item) =>
+      item.id !== rug.id &&
+      item.originRegion.toLowerCase() === rug.originRegion.toLowerCase(),
   );
   const others = allRugs.filter(
-    (item) => item.id !== rug.id && item.type !== rug.type,
+    (item) =>
+      item.id !== rug.id &&
+      item.originRegion.toLowerCase() !== rug.originRegion.toLowerCase(),
   );
   const related = [...sameFamily, ...others].slice(0, 4);
 

@@ -1,4 +1,8 @@
 import type { Artisan, Rug } from "@prisma/client";
+import {
+  isBespokePriceUnit,
+  normalizeBespokeColorPrices,
+} from "@/lib/bespoke";
 
 /**
  * JSON-safe representations. Prisma returns Decimal instances (serialized as
@@ -9,7 +13,24 @@ import type { Artisan, Rug } from "@prisma/client";
 type RugWithArtisan = Rug & { artisan?: Artisan | null };
 
 export function serializeRug(rug: RugWithArtisan) {
-  const { artisan, reservedByOrderId: _reservedByOrderId, ...rest } = rug;
+  const {
+    artisan,
+    reservedByOrderId: _reservedByOrderId,
+    colorFr,
+    colorEn,
+    colorAr,
+    sizeFr,
+    sizeEn,
+    sizeAr,
+    bespokePriceUnit,
+    bespokeColorPrices,
+    ...rest
+  } = rug;
+
+  // Existing catalogue rows predate these columns: derive the size from the
+  // dimensions so cards never render an empty label before an admin edits them.
+  const defaultSize = `${rug.widthCm} × ${rug.lengthCm} cm`;
+  const defaultSizeAr = `${rug.widthCm} × ${rug.lengthCm} سم`;
 
   return {
     ...rest,
@@ -20,6 +41,14 @@ export function serializeRug(rug: RugWithArtisan) {
     reservedUntil: rest.reservedUntil?.toISOString() ?? null,
     createdAt: rest.createdAt.toISOString(),
     updatedAt: rest.updatedAt.toISOString(),
+    colorFr,
+    colorEn,
+    colorAr,
+    sizeFr: sizeFr ?? defaultSize,
+    sizeEn: sizeEn ?? defaultSize,
+    sizeAr: sizeAr ?? defaultSizeAr,
+    bespokePriceUnit: isBespokePriceUnit(bespokePriceUnit) ? bespokePriceUnit : null,
+    bespokeColorPrices: normalizeBespokeColorPrices(bespokeColorPrices),
     artisan: artisan
       ? {
           id: artisan.id,

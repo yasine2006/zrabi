@@ -144,7 +144,7 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[0.7rem] font-medium tracking-[0.2em] text-gold uppercase">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                {t("Depuis Aït Bouguemez", "From Aït Bouguemez", "من آيت بوكماز")}
+                {t("Depuis 1921", "Since 1921", "منذ 1921")}
               </span>
               <h1 className="mt-5 max-w-2xl text-balance font-serif text-[3rem] font-semibold leading-[1.02] tracking-[-0.03em] text-white sm:text-[4.2rem]">
                 {t(
@@ -155,9 +155,9 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
               </h1>
               <p className="mt-6 max-w-xl text-pretty text-[1rem] leading-[1.8] text-white/80">
                 {t(
-                  "Cooperative Tanakra Atlas est né d’un constat simple : les plus belles pièces du Moyen Atlas quittaient les villages sans nom, sans histoire et sans prix juste. Nous avons décidé de changer le trajet, pas la matière.",
-                  "Cooperative Tanakra Atlas began with a simple observation: the finest pieces from the Middle Atlas left the villages without a name, a story or a fair price. We decided to change the route, not the material.",
-                  "وُلدت تعاونية تنكرا أطلس من ملاحظة بسيطة: أجمل قطع الأطلس المتوسط كانت تغادر القرى بلا اسم، بلا حكاية وبلا سعر عادل. قررنا تغيير الطريق، لا المادة.",
+                  "Tanakra Atlas est né en 1921 de l’initiative d’un groupe de femmes marocaines qui tissaient et travaillaient les tapis. Leur geste, transmis de mère en fille, est toujours au cœur de chaque pièce : la laine est travaillée à la main, sans machine.",
+                  "Tanakra Atlas was founded in 1921 by a group of Moroccan women who wove and worked carpets. Their craft, passed from mother to daughter, is still at the heart of every piece: the wool is worked by hand, without a machine.",
+                  "تأسست تنكرا أطلس سنة 1921 على مبادرة مجموعة من النساء المغربيات كن ينسجن ويشتغلن الزرابي. حرفتهن، المتوارثة من الأم إلى البنت، ما زالت في قلب كل قطعة: الصوف يُشتغل باليد، بلا آلة.",
                 )}
               </p>
               <div className="mt-8 flex flex-wrap gap-4">
@@ -182,7 +182,7 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
                 <Image
                   src={
                     artisans[0]?.photoUrl ??
-                    "/images/artisans/fatima-weaving.jpg"
+                    "/images/artisans/yamna-amhrouch.jpg"
                   }
                   alt={t(
                     "Artisane tissant sur un métier traditionnel",
@@ -193,11 +193,18 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
                   priority
                   sizes="(min-width: 1024px) 46vw, 100vw"
                   className="object-cover"
+                  onError={(event) => {
+                    const image = event.currentTarget;
+                    if (!image.dataset.fallback) {
+                      image.dataset.fallback = "true";
+                      image.src = "/images/artisans/yamna-amhrouch.jpg";
+                    }
+                  }}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-transparent" />
                 <div className="absolute bottom-6 left-6 right-6 text-white">
                   <p className="text-xs uppercase tracking-widest text-gold font-medium">
-                    {artisans[0]?.village ?? "Aït Bouguemez"}
+                    {artisans[0]?.village ?? "À préciser"}
                   </p>
                   <p className="font-serif text-xl font-medium mt-1">
                     {(locale === "en" ? artisans[0]?.nameEn : artisans[0]?.nameFr) ??
@@ -322,8 +329,9 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-muted">
             {t(
-              "Chaque pièce du catalogue est rattachée à une artisane identifiée. Voici les ateliers avec lesquels nous travaillons cette saison.",
-              "Every piece in the catalogue is linked to a named artisan. These are the ateliers we work with this season.",
+              "Tanakra Atlas est l’héritage d’un groupe de femmes marocaines qui, depuis 1921, tissent les tapis de l’Atlas. Yamna Amhrouch, née en 1950, poursuit ce geste à la main.",
+              "Tanakra Atlas is the legacy of a group of Moroccan women who have woven Atlas rugs since 1921. Yamna Amhrouch, born in 1950, carries the handwoven tradition forward.",
+              "تنكرا أطلس هي إرث مجموعة من النساء المغربيات ينسجن زرابي الأطلس منذ 1921. يمنة أمحروش، المولودة سنة 1950، تواصل هذا العمل باليد.",
             )}
           </p>
         </div>
@@ -342,6 +350,13 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
                     fill
                     sizes="(min-width: 1024px) 32vw, (min-width: 640px) 50vw, 100vw"
                     className="object-cover transition duration-700 group-hover:scale-[1.04]"
+                    onError={(event) => {
+                      const image = event.currentTarget;
+                      if (!image.dataset.fallback) {
+                        image.dataset.fallback = "true";
+                        image.src = "/images/artisans/yamna-amhrouch.jpg";
+                      }
+                    }}
                   />
                 ) : null}
                 <div className="absolute inset-0 bg-gradient-to-t from-ink/50 via-transparent to-transparent" />
@@ -368,7 +383,7 @@ export function OurStoryView({ artisans }: OurStoryViewProps) {
                   href="/shop"
                   className="mt-3 inline-flex items-center gap-1.5 text-[0.68rem] font-semibold text-terracotta"
                 >
-                  {t("Voir ses pièces", "See their pieces")}
+                  {t("Découvrir la collection", "Discover the collection", "اكتشف المجموعة")}
                   <ArrowUpRight className="h-3 w-3" />
                 </Link>
               </div>

@@ -772,3 +772,154 @@ export function formatBlogDate(iso: string, locale: Locale): string {
     year: "numeric",
   }).format(new Date(iso));
 }
+
+/* -------------------------------------------------------------------------- */
+/* Admin-authored posts                                                       */
+/* -------------------------------------------------------------------------- */
+
+interface ParsedMarkdownSection {
+  heading: string;
+  paragraphs: string[];
+  bullets: string[];
+  quote?: string;
+}
+
+function cleanInlineMarkdown(value: string): string {
+  return value
+    .replace(/\*\*(.*?)\*\*/g, "$1")
+    .replace(/\*(.*?)\*/g, "$1")
+    .replace(/`(.*?)`/g, "$1")
+    .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+    .trim();
+}
+
+/** Very small markdown subset parser: headings, paragraphs, bullets, quotes. */
+function markdownToSections(markdown: string): ParsedMarkdownSection[] {
+  const lines = markdown.replace(/\r\n/g, "\n").split("\n");
+  const sections: ParsedMarkdownSection[] = [];
+  let current: ParsedMarkdownSection | null = null;
+
+  const ensure = (): ParsedMarkdownSection => {
+    if (!current) {
+      current = { heading: "", paragraphs: [], bullets: [] };
+      sections.push(current);
+    }
+    return current;
+  };
+
+  for (const rawLine of lines) {
+    const line = rawLine.trim();
+    if (!line) continue;
+
+    const heading = line.match(/^#{1,6}\s+(.*)$/);
+    if (heading) {
+      current = {
+        heading: cleanInlineMarkdown(heading[1]),
+        paragraphs: [],
+        bullets: [],
+      };
+      sections.push(current);
+      continue;
+    }
+
+    const section = ensure();
+    const bullet = line.match(/^(?:[-*+]|\d+\.)\s+(.*)$/);
+    const quote = line.match(/^>\s?(.*)$/);
+    if (bullet) {
+      section.bullets.push(cleanInlineMarkdown(bullet[1]));
+    } else if (quote) {
+      section.quote = [section.quote, cleanInlineMarkdown(quote[1])]
+        .filter(Boolean)
+        .join(" ");
+    } else {
+      section.paragraphs.push(cleanInlineMarkdown(line));
+    }
+  }
+
+  // Remove a leading empty section when the post starts with a heading.
+  if (
+    sections.length > 1 &&
+    sections[0].heading === "" &&
+    sections[0].paragraphs.length === 0 &&
+    sections[0].bullets.length === 0 &&
+    !sections[0].quote
+  ) {
+    sections.shift();
+  }
+
+  if (sections.length === 0) {
+    sections.push({ heading: "", paragraphs: [], bullets: [] });
+  }
+
+  return sections;
+}
+
+/**
+ * Convert a blog post authored from the admin (plain markdown content fields)
+ * into the editorial shape used by the journal pages.
+ */
+export function adminPostToBlogPost(post: any): BlogPost {
+  const frSections = markdownToSections(
+    typeof post.contentFr === "string" ? post.contentFr : "",
+  );
+  const enRaw = markdownToSections(
+    typeof post.contentEn === "string" && post.contentEn.trim()
+      ? post.contentEn
+      : typeof post.contentFr === "string"
+        ? post.contentFr
+        : "",
+  );
+  const arRaw = markdownToSections(
+    typeof post.contentAr === "string" && post.contentAr.trim()
+      ? post.contentAr
+      : typeof post.contentFr === "string"
+        ? post.contentFr
+        : "",
+  );
+
+  const sections: BlogSection[] = frSections.map((section, index) => {
+    const en = enRaw[index] ?? enRaw[0];
+    const ar = arRaw[index] ?? arRaw[0];
+    return {
+      headingFr: section.heading || "Introduction",
+      headingEn: en?.heading || section.heading || "Introduction",
+      headingAr: ar?.heading || section.heading || "مقدمة",
+      paragraphsFr: section.paragraphs,
+      paragraphsEn: en?.paragraphs?.length ? en.paragraphs : section.paragraphs,
+      paragraphsAr: ar?.paragraphs?.length ? ar.paragraphs : section.paragraphs,
+      bulletsFr: section.bullets,
+      bulletsEn: en?.bullets?.length ? en.bullets : section.bullets,
+      bulletsAr: ar?.bullets?.length ? ar.bullets : section.bullets,
+      quoteFr: section.quote,
+      quoteEn: en?.quote || section.quote,
+      quoteAr: ar?.quote || section.quote,
+    };
+  });
+
+  const titleFr = String(post.titleFr ?? "Article");
+  const category = String(post.category ?? "guide");
+  const publishedAt =
+    post.publishedAt instanceof Date
+      ? post.publishedAt.toISOString()
+      : String(post.publishedAt ?? new Date().toISOString());
+
+  return {
+    slug: String(post.slug ?? ""),
+    categoryFr: category,
+    categoryEn: category,
+    categoryAr: category,
+    titleFr,
+    titleEn: String(post.titleEn ?? titleFr),
+    titleAr: post.titleAr ? String(post.titleAr) : titleFr,
+    excerptFr: String(post.excerptFr ?? ""),
+    excerptEn: String(post.excerptEn ?? post.excerptFr ?? ""),
+    excerptAr: post.excerptAr ? String(post.excerptAr) : String(post.excerptFr ?? ""),
+    coverImage: String(post.coverImage ?? ""),
+    coverAltFr: titleFr,
+    coverAltEn: String(post.titleEn ?? titleFr),
+    coverAltAr: post.titleAr ? String(post.titleAr) : titleFr,
+    publishedAt,
+    readingMinutes: Number(post.readingMinutes ?? 5),
+    sections,
+  };
+}

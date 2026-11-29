@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
-import { BookOpen, Plus, Trash2 } from "lucide-react";
+import { BookOpen, ImageIcon, Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { useStore } from "@/context/StoreContext";
+import { uploadAdminImage } from "@/lib/admin/upload-client";
 import { apiRequest } from "./admin-ui";
 import { AdminCard } from "./admin-ui";
 
@@ -14,8 +15,10 @@ interface BlogPost {
   titleAr?: string | null;
   excerptFr: string;
   excerptEn: string;
+  excerptAr?: string | null;
   contentFr: string;
   contentEn: string;
+  contentAr?: string | null;
   coverImage: string;
   category: string;
   readingMinutes: number;
@@ -36,8 +39,10 @@ const EMPTY_FORM = {
   titleAr: "",
   excerptFr: "",
   excerptEn: "",
+  excerptAr: "",
   contentFr: "",
   contentEn: "",
+  contentAr: "",
   coverImage: "",
   category: "guide",
   readingMinutes: 5,
@@ -47,35 +52,100 @@ const EMPTY_FORM = {
 export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
   const { t } = useStore();
   const [creating, setCreating] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_FORM);
   const [busy, setBusy] = useState(false);
+  const [uploadingCover, setUploadingCover] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  async function create(event: React.FormEvent) {
+  function openCreate() {
+    setForm(EMPTY_FORM);
+    setEditingId(null);
+    setCreating(true);
+    setError(null);
+  }
+
+  function openEdit(post: BlogPost) {
+    setForm({
+      slug: post.slug,
+      titleFr: post.titleFr,
+      titleEn: post.titleEn,
+      titleAr: post.titleAr ?? "",
+      excerptFr: post.excerptFr,
+      excerptEn: post.excerptEn,
+      excerptAr: post.excerptAr ?? "",
+      contentFr: post.contentFr,
+      contentEn: post.contentEn,
+      contentAr: post.contentAr ?? "",
+      coverImage: post.coverImage,
+      category: post.category,
+      readingMinutes: post.readingMinutes,
+      isPublished: post.isPublished,
+    });
+    setEditingId(post.id);
+    setCreating(true);
+    setError(null);
+  }
+
+  function closeForm() {
+    setCreating(false);
+    setEditingId(null);
+    setForm(EMPTY_FORM);
+    setError(null);
+  }
+
+  async function handleCover(file: File | undefined) {
+    if (!file) return;
+    setUploadingCover(true);
+    setError(null);
+    try {
+      const url = await uploadAdminImage(file, { maxWidth: 1920 });
+      setForm((current) => ({ ...current, coverImage: url }));
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Upload failed");
+    } finally {
+      setUploadingCover(false);
+    }
+  }
+
+  async function save(event: React.FormEvent) {
     event.preventDefault();
     setBusy(true);
     setError(null);
     try {
-      await apiRequest("/api/admin/blog", {
-        method: "POST",
-        body: JSON.stringify({
-          slug: form.slug,
-          titleFr: form.titleFr,
-          titleEn: form.titleEn,
-          titleAr: form.titleAr || undefined,
-          excerptFr: form.excerptFr,
-          excerptEn: form.excerptEn,
-          contentFr: form.contentFr,
-          contentEn: form.contentEn,
-          category: form.category,
-          coverImage: form.coverImage,
-          readingMinutes: form.readingMinutes,
-          isPublished: form.isPublished,
-        }),
-      });
-      setForm(EMPTY_FORM);
-      setCreating(false);
-      onMutated(t("Article créé.", "Article created.", "تم إنشاء المقال."));
+      const payload = {
+        slug: form.slug,
+        titleFr: form.titleFr,
+        titleEn: form.titleEn,
+        titleAr: form.titleAr || undefined,
+        excerptFr: form.excerptFr,
+        excerptEn: form.excerptEn,
+        excerptAr: form.excerptAr || undefined,
+        contentFr: form.contentFr,
+        contentEn: form.contentEn,
+        contentAr: form.contentAr || undefined,
+        category: form.category,
+        coverImage: form.coverImage,
+        readingMinutes: form.readingMinutes,
+        isPublished: form.isPublished,
+      };
+      if (editingId) {
+        await apiRequest(`/api/admin/blog/${editingId}`, {
+          method: "PUT",
+          body: JSON.stringify(payload),
+        });
+      } else {
+        await apiRequest("/api/admin/blog", {
+          method: "POST",
+          body: JSON.stringify(payload),
+        });
+      }
+      closeForm();
+      onMutated(
+        editingId
+          ? t("Article mis à jour.", "Article updated.", "تم تحديث المقال.")
+          : t("Article créé.", "Article created.", "تم إنشاء المقال."),
+      );
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Error");
     } finally {
@@ -109,7 +179,7 @@ export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
           {canWrite ? (
             <button
               type="button"
-              onClick={() => setCreating((v) => !v)}
+              onClick={openCreate}
               className="btn-primary px-4 py-2 text-xs"
             >
               <Plus className="h-3.5 w-3.5" />
@@ -125,7 +195,12 @@ export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
         ) : null}
 
         {creating ? (
-          <form onSubmit={create} className="mt-5 space-y-3 border-t border-line pt-5">
+          <form onSubmit={save} className="mt-5 space-y-3 border-t border-line pt-5">
+            <p className="text-[0.7rem] font-semibold uppercase tracking-[0.14em] text-terracotta">
+              {editingId
+                ? t("Modifier l’article", "Edit article", "تعديل المقال")
+                : t("Nouvel article", "New article", "مقال جديد")}
+            </p>
             <div className="grid gap-3 sm:grid-cols-2">
               <label className="block">
                 <span className="field-label">Slug</span>
@@ -195,6 +270,16 @@ export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
               />
             </label>
             <label className="block">
+              <span className="field-label">Extrait AR (optionnel)</span>
+              <textarea
+                rows={2}
+                dir="rtl"
+                value={form.excerptAr}
+                onChange={(e) => setForm({ ...form, excerptAr: e.target.value })}
+                className="field-textarea"
+              />
+            </label>
+            <label className="block">
               <span className="field-label">Contenu FR (markdown)</span>
               <textarea
                 required
@@ -215,17 +300,60 @@ export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
               />
             </label>
             <label className="block">
-              <span className="field-label">
-                {t("Image de couverture (URL)", "Cover image (URL)", "صورة الغلاف (رابط)")}
-              </span>
-              <input
-                required
-                value={form.coverImage}
-                onChange={(e) => setForm({ ...form, coverImage: e.target.value })}
-                placeholder="https://..."
-                className="field"
+              <span className="field-label">Contenu AR (markdown, optionnel)</span>
+              <textarea
+                rows={6}
+                dir="rtl"
+                value={form.contentAr}
+                onChange={(e) => setForm({ ...form, contentAr: e.target.value })}
+                className="field-textarea"
               />
             </label>
+            <div className="rounded-2xl border border-line bg-background/70 p-4">
+              <span className="field-label">
+                {t("Image de couverture", "Cover image", "صورة الغلاف")}
+              </span>
+              <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-center">
+                <div className="relative h-24 w-32 shrink-0 overflow-hidden rounded-xl border border-line bg-surface">
+                  {form.coverImage ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img
+                      src={form.coverImage}
+                      alt=""
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="grid h-full w-full place-items-center text-muted/50">
+                      <ImageIcon className="h-6 w-6" />
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 space-y-2">
+                  <label className="btn-ghost inline-flex cursor-pointer items-center gap-2 px-3 py-2 text-xs">
+                    <Upload className="h-3.5 w-3.5" />
+                    {uploadingCover
+                      ? t("Envoi…", "Uploading…", "جارٍ الرفع…")
+                      : t("Importer une image", "Upload an image", "ارفع صورة")}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={busy || uploadingCover}
+                      onChange={(e) => handleCover(e.target.files?.[0])}
+                    />
+                  </label>
+                  <input
+                    required
+                    value={form.coverImage}
+                    onChange={(e) =>
+                      setForm({ ...form, coverImage: e.target.value })
+                    }
+                    placeholder="https://... ou /uploads/..."
+                    className="field"
+                  />
+                </div>
+              </div>
+            </div>
             <div className="flex items-center gap-3">
               <label className="flex items-center gap-2 text-sm">
                 <input
@@ -250,12 +378,20 @@ export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
               </label>
             </div>
             <div className="flex gap-2">
-              <button type="submit" disabled={busy} className="btn-primary px-4 py-2 text-xs">
-                {busy ? "…" : t("Créer", "Create", "إنشاء")}
+              <button
+                type="submit"
+                disabled={busy || uploadingCover}
+                className="btn-primary px-4 py-2 text-xs"
+              >
+                {busy
+                  ? "…"
+                  : editingId
+                    ? t("Enregistrer", "Save", "حفظ")
+                    : t("Créer", "Create", "إنشاء")}
               </button>
               <button
                 type="button"
-                onClick={() => setCreating(false)}
+                onClick={closeForm}
                 className="btn-ghost px-4 py-2 text-xs"
               >
                 {t("Annuler", "Cancel", "إلغاء")}
@@ -285,14 +421,25 @@ export function BlogTab({ posts, canWrite, onMutated }: BlogTabProps) {
                   </p>
                 </div>
                 {canWrite ? (
-                  <button
-                    type="button"
-                    onClick={() => remove(post.id)}
-                    className="grid h-8 w-8 place-items-center rounded-full border border-line text-red-600 transition hover:border-red-300 hover:bg-red-50"
-                    aria-label="Delete"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
+                  <div className="flex shrink-0 items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => openEdit(post)}
+                      className="grid h-8 w-8 place-items-center rounded-full border border-line text-ink/70 transition hover:border-terracotta/40 hover:bg-terracotta/5 hover:text-terracotta"
+                      aria-label={t("Modifier", "Edit", "تعديل")}
+                      title={t("Modifier", "Edit", "تعديل")}
+                    >
+                      <Pencil className="h-3.5 w-3.5" />
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => remove(post.id)}
+                      className="grid h-8 w-8 place-items-center rounded-full border border-line text-red-600 transition hover:border-red-300 hover:bg-red-50"
+                      aria-label="Delete"
+                    >
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </button>
+                  </div>
                 ) : null}
               </div>
             ))

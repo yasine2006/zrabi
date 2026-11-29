@@ -4,7 +4,6 @@ import type {
   OrderStatus,
   PaymentMethod,
   RugStatus,
-  RugType,
 } from "@prisma/client";
 import type { SerializedRug } from "@/lib/api/serializers";
 
@@ -62,7 +61,7 @@ export interface AdminOrderItem {
   lineTotal: number;
   slug: string | null;
   photo: string | null;
-  type: RugType | null;
+  region: string | null;
 }
 
 export interface AdminOrder {
@@ -105,7 +104,6 @@ export interface AdminCustomOrder {
   fullName: string;
   email: string;
   phone: string;
-  rugType: RugType | null;
   widthCm: number | null;
   lengthCm: number | null;
   budgetMad: number | null;
@@ -152,6 +150,15 @@ export interface AdminArtisanOption {
   region: string;
 }
 
+export interface AdminArtisan extends AdminArtisanOption {
+  slug: string;
+  bioFr: string;
+  bioEn: string;
+  photoUrl: string | null;
+  craftSince: number | null;
+  isActive: boolean;
+}
+
 export interface AdminCurrencyRates {
   MAD: number;
   EUR: number;
@@ -169,6 +176,7 @@ export interface AdminDashboardData {
   shippingRates: AdminShippingRate[];
   currencyRates: AdminCurrencyRate[];
   artisans: AdminArtisanOption[];
+  allArtisans: AdminArtisan[];
   blogPosts: any[];
 }
 

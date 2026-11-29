@@ -20,24 +20,26 @@ import {
 } from "lucide-react";
 import Link from "next/link";
 import Image from "next/image";
-import { useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useState, type FormEvent } from "react";
 import { useStore } from "@/context/StoreContext";
+import {
+  bespokeQuoteForColors,
+  bespokeUnitLabel,
+  type BespokeColorPrice,
+} from "@/lib/bespoke";
 import {
   CUSTOM_LENGTH_STEP_CM,
   CUSTOM_MAX_LENGTH_CM,
   CUSTOM_MAX_WIDTH_CM,
   CUSTOM_MIN_LENGTH_CM,
   CUSTOM_MIN_WIDTH_CM,
-  CUSTOM_PRICE_PER_M2,
   CUSTOM_WIDTH_STEP_CM,
   MAX_WOOL_COLOURS,
-  WOOL_SWATCHES,
   customAreaM2,
-  customBudgetMad,
   customDepositMad,
   customLeadTimeWeeks,
 } from "@/lib/custom";
-import { RUG_TYPES, type RugTypeValue, type Locale } from "@/lib/i18n";
+import type { Locale } from "@/lib/i18n";
 import { FALLBACK_RATES, convertFromMad, formatPrice } from "@/lib/money";
 import { cn } from "@/lib/utils";
 import { getSupportWhatsAppLink } from "@/lib/whatsapp";
@@ -73,29 +75,6 @@ const PATTERNS = [
   },
 ] as const;
 
-const TYPE_HINTS: Record<RugTypeValue, { fr: string; en: string; ar?: string }> = {
-  BENI_OURAIN: {
-    fr: "Laine épaisse, fond clair, dessin en relief.",
-    en: "Thick wool, pale ground, raised linework.",
-  },
-  AZILAL: {
-    fr: "Laine vive, motifs naïfs, couleurs végétales.",
-    en: "Bright wool, naive motifs, plant dyes.",
-  },
-  BOUCHEROUITE: {
-    fr: "Textile recyclé, matière dense et colorée.",
-    en: "Recycled textile, dense and colourful.",
-  },
-  KILIM: {
-    fr: "Tissage plat, motif reversé, plus léger.",
-    en: "Flat weave, reversible motif, lighter.",
-  },
-  HANBEL: {
-    fr: "Trame lourde, bandes sobres, usage quotidien.",
-    en: "Heavy weft, quiet bands, everyday use.",
-  },
-};
-
 interface Errors {
   fullName?: string;
   email?: string;
@@ -122,20 +101,30 @@ interface CustomOrderResponse {
   };
 }
 
-function typeLabel(type: RugTypeValue, locale: Locale): string {
-  const found = RUG_TYPES.find((item) => item.value === type);
-  if (!found) return type;
-  return locale === "ar" ? found.labelFr : locale === "en" ? found.labelEn : found.labelFr;
+function colorLabel(color: BespokeColorPrice, locale: Locale): string {
+  if (locale === "ar" && color.nameAr) return color.nameAr;
+  if (locale === "en" && color.nameEn) return color.nameEn;
+  return color.nameFr;
 }
 
 export function CustomOrderView() {
-  const { locale, t, currency } = useStore();
+  const { rugs, locale, t, currency } = useStore();
   const reduceMotion = useReducedMotion();
 
-  const [type, setType] = useState<RugTypeValue>("BENI_OURAIN");
+  const bespokeRugs = useMemo(
+    () =>
+      rugs.filter(
+        (rug) => rug.isMadeToOrder && rug.bespokeColorPrices.length > 0,
+      ),
+    [rugs],
+  );
+
+  const [selectedRugId, setSelectedRugId] = useState(
+    bespokeRugs[0]?.id ?? "",
+  );
   const [widthCm, setWidthCm] = useState(200);
   const [lengthCm, setLengthCm] = useState(300);
-  const [colours, setColours] = useState<string[]>(["ecru", "argile"]);
+  const [colours, setColours] = useState<string[]>([]);
   const [pattern, setPattern] = useState<string>("diamonds");
   const [brief, setBrief] = useState("");
   const [inspirationUrls, setInspirationUrls] = useState("");
@@ -149,26 +138,59 @@ export function CustomOrderView() {
     null,
   );
 
+  const selectedRug =
+    bespokeRugs.find((rug) => rug.id === selectedRugId) ?? null;
+
+  useEffect(() => {
+    if (bespokeRugs.length > 0 && !selectedRug) {
+      setSelectedRugId(bespokeRugs[0].id);
+    }
+  }, [bespokeRugs, selectedRug]);
+
+  useEffect(() => {
+    setColours(
+      selectedRug
+        ? selectedRug.bespokeColorPrices.slice(0, 1).map((color) => color.id)
+        : [],
+    );
+    setErrors((current) => ({ ...current, colours: undefined }));
+  }, [selectedRug]);
+
+  const availableColors: BespokeColorPrice[] = useMemo(
+    () => (selectedRug ? selectedRug.bespokeColorPrices : []),
+    [selectedRug],
+  );
+
   const area = customAreaM2(widthCm, lengthCm);
-  const budgetMad = customBudgetMad(widthCm, lengthCm, type);
+  const quote = selectedRug
+    ? bespokeQuoteForColors(
+        selectedRug.bespokePriceUnit ?? "M2",
+        availableColors,
+        colours,
+        widthCm,
+        lengthCm,
+      )
+    : { budgetMad: 0, rateMad: 0, color: null };
+  const budgetMad = quote.budgetMad;
   const depositMad = customDepositMad(budgetMad);
   const lead = customLeadTimeWeeks(widthCm, lengthCm);
   const selectedPattern = PATTERNS.find((item) => item.id === pattern) ?? PATTERNS[0];
+  const pricingUnit = selectedRug?.bespokePriceUnit ?? "M2";
 
   const displayMad = (amount: number) =>
     currency === "MAD"
       ? formatPrice(amount, "MAD")
       : formatPrice(convertFromMad(amount, currency, FALLBACK_RATES), currency);
 
-  const rateDisplay = displayMad(CUSTOM_PRICE_PER_M2[type]);
+  const rateDisplay = displayMad(quote.rateMad);
+  const unitDisplay = bespokeUnitLabel(pricingUnit, locale);
 
   const selectedWoolLabels = useMemo(
     () =>
-      colours
-        .map((id) => WOOL_SWATCHES.find((swatch) => swatch.id === id))
-        .filter((swatch): swatch is (typeof WOOL_SWATCHES)[number] => Boolean(swatch))
-        .map((swatch) => (locale === "ar" ? swatch.nameFr : locale === "en" ? swatch.nameEn : swatch.nameFr)),
-    [colours, locale],
+      availableColors
+        .filter((color) => colours.includes(color.id))
+        .map((color) => colorLabel(color, locale)),
+    [availableColors, colours, locale],
   );
 
   const whatsapp = getSupportWhatsAppLink({
@@ -214,8 +236,9 @@ export function CustomOrderView() {
     }
     if (colours.length === 0) {
       next.colours = t(
-        "Choisissez au moins une laine.",
-        "Choose at least one wool colour.",
+        "Choisissez au moins une couleur.",
+        "Choose at least one colour.",
+        "اختر لوناً واحداً على الأقل.",
       );
     }
 
@@ -225,6 +248,17 @@ export function CustomOrderView() {
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setSubmitError(null);
+
+    if (!selectedRug) {
+      setSubmitError(
+        t(
+          "La tarification sur mesure est en cours de configuration.",
+          "Bespoke pricing is being configured.",
+          "جارٍ إعداد التسعير حسب الطلب.",
+        ),
+      );
+      return;
+    }
 
     const nextErrors = validate();
     if (Object.keys(nextErrors).length > 0) {
@@ -236,9 +270,11 @@ export function CustomOrderView() {
 
     setSubmitting(true);
 
+    const pieceLabel = `${selectedRug!.nameFr} — ${selectedRug!.originRegion}`;
     const composedDescription = [
-      `${typeLabel(type, "fr")} — ${widthCm} × ${lengthCm} cm (${area.toFixed(2)} m²).`,
-      `Laines : ${selectedWoolLabels.join(", ")}.`,
+      `${pieceLabel} — ${widthCm} × ${lengthCm} cm (${area.toFixed(2)} m²).`,
+      `Couleurs : ${selectedWoolLabels.join(", ")}.`,
+      `Tarif appliqué : ${rateDisplay}${unitDisplay}.`,
       `Motif : ${selectedPattern.labelFr}.`,
       brief.trim(),
     ]
@@ -253,13 +289,13 @@ export function CustomOrderView() {
           fullName: fullName.trim(),
           email: email.trim().toLowerCase(),
           phone: phone.trim(),
-          rugType: type,
+          rugId: selectedRug!.id,
+          bespokeColorIds: colours,
           widthCm,
           lengthCm,
           woolColors: colours,
           pattern: selectedPattern.labelFr,
           description: composedDescription,
-          budgetMad,
           currency,
           inspirationPhotos: inspirationUrls
             .split(/[\n,]+/)
@@ -403,19 +439,19 @@ export function CustomOrderView() {
       {/* Header Hero */}
       <section className="relative overflow-hidden border-b border-line/70 bg-ink text-white">
         <Image
-          src="https://images.unsplash.com/photo-1618221195710-dd6b41faaea6?auto=format&fit=crop&w=2000&q=85"
+          src="/images/hero/bespoke-hero.jpg"
           alt="Tapis sur mesure dans un salon contemporain"
           fill
           priority
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/75 to-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/40" />
-        <div className="container-page relative z-10 py-16 sm:py-24">
+        <div className="absolute inset-0 bg-black/55" />
+        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/70" />
+        <div className="container-page relative z-10 flex min-h-[28rem] flex-col items-center justify-center py-16 text-center sm:py-24">
           <nav
             aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
-            className="flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
+            className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
           >
             <Link href="/" className="transition hover:text-gold">
               {t("Accueil", "Home", "الرئيسية")}
@@ -424,13 +460,13 @@ export function CustomOrderView() {
             <span className="text-gold">{t("Sur mesure", "Bespoke", "حسب الطلب")}</span>
           </nav>
 
-          <div className="mt-8 grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-end">
+          <div className="mt-8 flex flex-col items-center gap-6">
             <div>
               <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[0.7rem] font-medium tracking-[0.2em] text-gold uppercase">
                 <span className="h-1.5 w-1.5 rounded-full bg-gold" />
                 {t("Atelier sur mesure", "Bespoke atelier", "ورشة التفصيل والطلب الخاص")}
               </span>
-              <h1 className="mt-5 max-w-2xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
+              <h1 className="mx-auto mt-5 max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
                 {t(
                   "Un tapis dessiné pour votre pièce.",
                   "A rug drawn for your room.",
@@ -438,20 +474,32 @@ export function CustomOrderView() {
                 )}
               </h1>
             </div>
-            <p className="max-w-md text-sm leading-[1.8] text-white/80 lg:justify-self-end">
+            <p className="mx-auto max-w-2xl text-sm leading-[1.8] text-white/80">
               {t(
-                "Choisissez la tradition, les dimensions et les laines. Le prix se calcule au mètre carré, en direct avec l’atelier, et un acompte de 30 % réserve votre place sur le métier.",
-                "Choose the tradition, the dimensions and the wools. The price is calculated per square metre, directly with the atelier, and a 30% deposit reserves your place on the loom.",
-                "اختر التقليد والمقاسات والصوف. يُحسب السعر بالمتر المربع، مباشرة مع الورشة، ودفعة مقدمة 30% تحجز مكانك على النول.",
+                "Choisissez la pièce sur mesure, les dimensions et les couleurs. Le prix se calcule en direct depuis les tarifs de l’atelier, et un acompte de 30 % réserve votre place sur le métier.",
+                "Choose the bespoke piece, the dimensions and the colours. The price is calculated live from the atelier's rates, and a 30% deposit reserves your place on the loom.",
+                "اختر القطعة حسب الطلب والمقاسات والألوان. يُحسب الثمن مباشرة من تعريفات الورشة، ودفعة مقدمة 30% تحجز مكانك على النول.",
               )}
             </p>
           </div>
         </div>
       </section>
 
+      {bespokeRugs.length === 0 ? (
+        <div className="container-page pt-8">
+          <p className="rounded-2xl border border-gold/40 bg-gold/10 px-4 py-3 text-sm text-ink">
+            {t(
+              "Les tarifs sur mesure sont en cours de configuration par l’atelier. Revenez bientôt.",
+              "Bespoke rates are being configured by the atelier. Please check back soon.",
+              "جارٍ إعداد أسعار الحسبية من طرف الورشة. عُد قريباً.",
+            )}
+          </p>
+        </div>
+      ) : null}
+
       <div className="container-page grid gap-8 py-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start lg:gap-12 lg:py-14">
         <form onSubmit={handleSubmit} className="space-y-5" noValidate>
-          {/* Tradition */}
+          {/* Piece / tradition */}
           <section className="rounded-[1.6rem] border border-line/80 bg-background p-5 sm:p-6">
             <div className="flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-surface text-terracotta">
@@ -459,61 +507,81 @@ export function CustomOrderView() {
               </span>
               <div>
                 <h2 className="font-serif text-2xl font-semibold leading-none">
-                  01 · {t("La tradition", "The tradition")}
+                  {`01 · ${t("La pièce", "The piece", "القطعة")}`}
                 </h2>
                 <p className="mt-1 text-[0.68rem] text-muted">
                   {t(
-                    "Chaque geste a un prix et un temps différents.",
-                    "Each technique has its own price and pace.",
+                    "Choisissez une pièce sur mesure et son tarif par couleur.",
+                    "Choose a bespoke piece and its rate per colour.",
+                    "اختر قطعة حسب الطلب وثمنها حسب اللون.",
                   )}
                 </p>
               </div>
             </div>
 
             <div className="mt-4 grid gap-2 sm:grid-cols-2">
-              {RUG_TYPES.map((option) => {
-                const active = type === option.value;
-                return (
-                  <button
-                    key={option.value}
-                    type="button"
-                    onClick={() => setType(option.value)}
-                    aria-pressed={active}
-                    className={cn(
-                      "flex flex-col items-start rounded-2xl border p-4 text-left transition",
-                      active
-                        ? "border-terracotta bg-surface/70 ring-1 ring-terracotta/30"
-                        : "border-line bg-background hover:border-terracotta/40",
-                    )}
-                  >
-                    <span className="flex w-full items-center justify-between gap-2">
-                      <span className="text-sm font-semibold text-ink">
-                        {locale === "ar" ? option.labelFr : locale === "en" ? option.labelEn : option.labelFr}
+                {bespokeRugs.map((rug) => {
+                  const active = selectedRug?.id === rug.id;
+                  const rates = rug.bespokeColorPrices.map((c) => c.priceMad);
+                  const minRate = Math.min(...rates);
+                  const maxRate = Math.max(...rates);
+                  const unit = bespokeUnitLabel(rug.bespokePriceUnit ?? "M2", locale);
+                  return (
+                    <button
+                      key={rug.id}
+                      type="button"
+                      onClick={() => setSelectedRugId(rug.id)}
+                      aria-pressed={active}
+                      className={cn(
+                        "flex items-center gap-3 rounded-2xl border p-2.5 text-left transition",
+                        active
+                          ? "border-terracotta bg-surface/70 ring-1 ring-terracotta/30"
+                          : "border-line bg-background hover:border-terracotta/40",
+                      )}
+                    >
+                      <span className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-wool">
+                        {rug.photos[0] ? (
+                          <Image
+                            src={rug.photos[0]}
+                            alt={rug.nameFr}
+                            fill
+                            sizes="64px"
+                            className="object-cover"
+                          />
+                        ) : null}
                       </span>
-                      <span
-                        className={cn(
-                          "grid h-4 w-4 place-items-center rounded-full border",
-                          active
-                            ? "border-terracotta bg-terracotta text-background"
-                            : "border-line",
-                        )}
-                      >
-                        {active ? <Check className="h-2.5 w-2.5" /> : null}
+                      <span className="min-w-0 flex-1">
+                        <span className="flex items-center justify-between gap-2">
+                          <span className="truncate text-sm font-semibold text-ink">
+                            {locale === "ar"
+                              ? rug.nameAr ?? rug.nameFr
+                              : locale === "en"
+                                ? rug.nameEn
+                                : rug.nameFr}
+                          </span>
+                          <span
+                            className={cn(
+                              "grid h-4 w-4 shrink-0 place-items-center rounded-full border",
+                              active
+                                ? "border-terracotta bg-terracotta text-background"
+                                : "border-line",
+                            )}
+                          >
+                            {active ? <Check className="h-2.5 w-2.5" /> : null}
+                          </span>
+                        </span>
+                        <span className="mt-0.5 block truncate text-[0.64rem] text-muted">
+                          {rug.originRegion}
+                        </span>
+                        <span className="mt-1 block text-[0.66rem] font-semibold text-terracotta">
+                          {minRate === maxRate
+                            ? `${displayMad(minRate)}${unit}`
+                            : `${displayMad(minRate)}–${displayMad(maxRate)}${unit}`}
+                        </span>
                       </span>
-                    </span>
-                    <span className="mt-1 text-[0.68rem] leading-relaxed text-muted">
-                      {locale === "ar"
-                        ? TYPE_HINTS[option.value].ar ?? TYPE_HINTS[option.value].fr
-                        : locale === "en"
-                          ? TYPE_HINTS[option.value].en
-                          : TYPE_HINTS[option.value].fr}
-                    </span>
-                    <span className="mt-2 text-[0.66rem] font-semibold text-terracotta">
-                      {displayMad(CUSTOM_PRICE_PER_M2[option.value])} / m²
-                    </span>
-                  </button>
-                );
-              })}
+                    </button>
+                  );
+                })}
             </div>
           </section>
 
@@ -602,7 +670,7 @@ export function CustomOrderView() {
             </div>
           </section>
 
-          {/* Wool */}
+          {/* Colours */}
           <section className="rounded-[1.6rem] border border-line/80 bg-background p-5 sm:p-6">
             <div className="flex items-center gap-2.5">
               <span className="grid h-8 w-8 place-items-center rounded-full bg-surface text-terracotta">
@@ -610,59 +678,56 @@ export function CustomOrderView() {
               </span>
               <div>
                 <h2 className="font-serif text-2xl font-semibold leading-none">
-                  03 · {t("Les laines", "The wools")}
+                  03 · {t("Les couleurs", "The colours", "الألوان")}
                 </h2>
                 <p className="mt-1 text-[0.68rem] text-muted">
                   {t(
-                    `Jusqu’à ${MAX_WOOL_COLOURS} teintes végétales. Les nuances réelles varient légèrement.`,
-                    `Up to ${MAX_WOOL_COLOURS} plant-dyed shades. Real tones vary slightly.`,
+                    `Choisissez jusqu’à ${MAX_WOOL_COLOURS} couleurs. Le tarif le plus élevé est appliqué.`,
+                    `Choose up to ${MAX_WOOL_COLOURS} colours. The highest rate applies.`,
+                    `اختر ما يصل إلى ${MAX_WOOL_COLOURS} ألوان. يُطبق أعلى ثمن.`,
                   )}
                 </p>
               </div>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2 sm:grid-cols-5">
-              {WOOL_SWATCHES.map((swatch) => {
-                const active = colours.includes(swatch.id);
-                return (
-                  <button
-                    key={swatch.id}
-                    type="button"
-                    onClick={() => toggleColour(swatch.id)}
-                    aria-pressed={active}
-                    aria-label={
-                      locale === "ar" ? swatch.nameFr : locale === "en" ? swatch.nameEn : swatch.nameFr
-                    }
-                    className={cn(
-                      "group flex flex-col items-center gap-1.5 rounded-xl border p-2 transition",
-                      active
-                        ? "border-terracotta bg-surface/60"
-                        : "border-line/70 bg-background hover:border-terracotta/40",
-                    )}
-                  >
-                    <span
-                      className="relative grid h-9 w-9 place-items-center rounded-full border border-ink/10 shadow-inner"
-                      style={{ backgroundColor: swatch.hex }}
+            <div className="mt-4 grid gap-2 sm:grid-cols-2">
+                {availableColors.map((color) => {
+                  const active = colours.includes(color.id);
+                  return (
+                    <button
+                      key={color.id}
+                      type="button"
+                      onClick={() => toggleColour(color.id)}
+                      aria-pressed={active}
+                      className={cn(
+                        "flex items-center justify-between gap-3 rounded-xl border p-3 text-left transition",
+                        active
+                          ? "border-terracotta bg-surface/60 ring-1 ring-terracotta/25"
+                          : "border-line/70 bg-background hover:border-terracotta/40",
+                      )}
                     >
-                      {active ? (
-                        <Check
-                          className={cn(
-                            "h-4 w-4",
-                            swatch.hex === "#2A211B" ||
-                              swatch.hex === "#3D4C63" ||
-                              swatch.hex === "#7C3B3B"
-                              ? "text-background"
-                              : "text-ink",
-                          )}
-                        />
-                      ) : null}
-                    </span>
-                    <span className="text-[0.58rem] font-semibold text-ink/70">
-                      {locale === "ar" ? swatch.nameFr : locale === "en" ? swatch.nameEn : swatch.nameFr}
-                    </span>
-                  </button>
-                );
-              })}
+                      <span className="min-w-0">
+                        <span className="block truncate text-sm font-semibold text-ink">
+                          {colorLabel(color, locale)}
+                        </span>
+                        <span className="mt-0.5 block text-[0.64rem] font-semibold text-terracotta">
+                          {displayMad(color.priceMad)}
+                          {bespokeUnitLabel(pricingUnit, locale)}
+                        </span>
+                      </span>
+                      <span
+                        className={cn(
+                          "grid h-5 w-5 shrink-0 place-items-center rounded-full border",
+                          active
+                            ? "border-terracotta bg-terracotta text-background"
+                            : "border-line",
+                        )}
+                      >
+                        {active ? <Check className="h-3 w-3" /> : null}
+                      </span>
+                    </button>
+                  );
+                })}
             </div>
 
             <p className="mt-3 text-[0.64rem] text-muted">
@@ -911,10 +976,17 @@ export function CustomOrderView() {
                 {t("Estimation en direct", "Live estimate")}
               </p>
               <p className="mt-1 font-serif text-2xl font-semibold">
-                {typeLabel(type, locale)} · {widthCm} × {lengthCm}
+                {locale === "ar"
+                  ? selectedRug?.nameAr ?? selectedRug?.nameFr ?? "—"
+                  : locale === "en"
+                    ? selectedRug?.nameEn ?? "—"
+                    : selectedRug?.nameFr ?? "—"}{" "}
+                · {widthCm} × {lengthCm}
               </p>
               <p className="mt-0.5 text-[0.66rem] text-background/55">
-                {rateDisplay} / m² · {area.toFixed(2)} m²
+                {rateDisplay}
+                {unitDisplay} · {area.toFixed(2)} m²
+                {quote.color ? ` · ${colorLabel(quote.color, locale)}` : ""}
               </p>
             </div>
 
@@ -944,16 +1016,18 @@ export function CustomOrderView() {
               </div>
 
               <dl className="space-y-2 border-t border-white/10 pt-3 text-[0.7rem] text-background/65">
-                <div className="flex justify-between">
-                  <dt>{t("Tradition", "Tradition")}</dt>
-                  <dd className="text-background/85">{typeLabel(type, locale)}</dd>
+                <div className="flex justify-between gap-3">
+                  <dt>{t("Pièce", "Piece", "القطعة")}</dt>
+                  <dd className="text-right text-background/85">
+                    {selectedRug?.originRegion ?? "—"}
+                  </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt>{t("Surface", "Area")}</dt>
                   <dd className="text-background/85">{area.toFixed(2)} m²</dd>
                 </div>
                 <div className="flex justify-between">
-                  <dt>{t("Laines", "Wools")}</dt>
+                  <dt>{t("Couleurs", "Colours", "الألوان")}</dt>
                   <dd className="text-right text-background/85">
                     {colours.length}
                   </dd>

@@ -17,7 +17,7 @@ export async function getOrderById(id: string) {
         items: {
           include: {
             rug: {
-              select: { slug: true, photos: true, type: true },
+              select: { slug: true, photos: true, originRegion: true },
             },
           },
           orderBy: { createdAt: "asc" },
@@ -65,7 +65,7 @@ export async function getOrderById(id: string) {
         lineTotal: Number(item.lineTotal),
         slug: item.rug?.slug ?? null,
         photo: item.rug?.photos?.[0] ?? null,
-        type: item.rug?.type ?? null,
+        region: item.rug?.originRegion ?? null,
       })),
     };
   } catch (error) {

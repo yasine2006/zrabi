@@ -1,13 +1,11 @@
-import type { RugTypeValue } from "./i18n";
 import { roundMoney } from "./money";
 
 /**
- * Bespoke commission pricing.
+ * Bespoke commission helpers.
  *
- * A custom rug is priced by the square metre, per weaving tradition. The rate
- * includes the raw wool, the plant dyes, the loom time and the finishing
- * (washing, brushing, fringe). The atelier confirms the final quote after it
- * has seen the sketch; the 30% deposit locks the loom slot.
+ * Rates are configured by the admin per piece and per colour in
+ * `lib/bespoke.ts`; this module keeps only sizing, deposit and lead-time
+ * helpers shared with the public estimator.
  */
 
 export const CUSTOM_DEPOSIT_PERCENT = 30;
@@ -19,15 +17,6 @@ export const CUSTOM_MAX_LENGTH_CM = 600;
 
 export const CUSTOM_WIDTH_STEP_CM = 10;
 export const CUSTOM_LENGTH_STEP_CM = 10;
-
-/** Indicative atelier rate in MAD per square metre. */
-export const CUSTOM_PRICE_PER_M2: Record<RugTypeValue, number> = {
-  BENI_OURAIN: 2400,
-  AZILAL: 2100,
-  BOUCHEROUITE: 1500,
-  KILIM: 1800,
-  HANBEL: 1300,
-};
 
 export interface WoolSwatch {
   id: string;
@@ -53,17 +42,6 @@ export const MAX_WOOL_COLOURS = 4;
 /** Rounded area of a bespoke rug, in square metres. */
 export function customAreaM2(widthCm: number, lengthCm: number): number {
   return roundMoney((widthCm * lengthCm) / 10_000);
-}
-
-/** Indicative budget in MAD, rounded to the nearest 10 dirhams. */
-export function customBudgetMad(
-  widthCm: number,
-  lengthCm: number,
-  type: RugTypeValue,
-): number {
-  const area = (widthCm * lengthCm) / 10_000;
-  const raw = area * CUSTOM_PRICE_PER_M2[type];
-  return Math.round(raw / 10) * 10;
 }
 
 /** 30% deposit in MAD, rounded to the nearest dirham. */

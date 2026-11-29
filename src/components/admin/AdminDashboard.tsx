@@ -13,6 +13,7 @@ import {
   Settings,
   ShieldCheck,
   Sparkles,
+  Users,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useStore } from "@/context/StoreContext";
@@ -28,8 +29,16 @@ import { OrdersTab } from "./OrdersTab";
 import { CustomOrdersTab } from "./CustomOrdersTab";
 import { SettingsTab } from "./SettingsTab";
 import { BlogTab } from "./BlogTab";
+import { ArtisansTab } from "./ArtisansTab";
 
-type TabId = "overview" | "rugs" | "orders" | "custom" | "blog" | "settings";
+type TabId =
+  | "overview"
+  | "rugs"
+  | "artisans"
+  | "orders"
+  | "custom"
+  | "blog"
+  | "settings";
 
 interface AdminDashboardProps {
   session: AdminSessionView;
@@ -94,6 +103,12 @@ export function AdminDashboard({ session, data }: AdminDashboardProps) {
       label: t("Tapis & stock", "Rugs & stock", "الزرابي والمخزون"),
       icon: Boxes,
       badge: data.kpis.reservedRugs || undefined,
+    },
+    {
+      id: "artisans",
+      label: t("Artisanes", "Artisans", "الحرفيات"),
+      icon: Users,
+      badge: data.allArtisans.length || undefined,
     },
     {
       id: "orders",
@@ -238,6 +253,14 @@ export function AdminDashboard({ session, data }: AdminDashboardProps) {
             rugs={data.rugs}
             artisans={data.artisans}
             rates={data.rates}
+            canWrite={canWrite}
+            onMutated={onMutated}
+          />
+        ) : null}
+
+        {tab === "artisans" ? (
+          <ArtisansTab
+            artisans={data.allArtisans}
             canWrite={canWrite}
             onMutated={onMutated}
           />

@@ -256,7 +256,7 @@ export function CustomOrdersTab({
                           <div className="space-y-1 text-muted">
                             <p className="flex items-center gap-1.5">
                               <Ruler className="h-3 w-3" />
-                              {order.rugType ?? "Type libre"} ·{" "}
+                              {t("Sur mesure", "Bespoke", "حسب الطلب")} ·{" "}
                               {order.widthCm ?? "?"} × {order.lengthCm ?? "?"} cm
                             </p>
                             {order.woolColors.length > 0 ? (

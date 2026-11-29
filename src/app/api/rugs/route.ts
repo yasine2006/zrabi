@@ -50,7 +50,6 @@ export async function GET(request: Request) {
 
     const where: Prisma.RugWhereInput = {};
 
-    if (query.type) where.type = query.type;
     if (query.status) where.status = query.status;
     if (query.region) {
       where.originRegion = { equals: query.region, mode: "insensitive" };
@@ -147,11 +146,10 @@ export async function POST(request: Request) {
     const created = await prisma.rug.create({
       data: {
         slug: input.slug ?? (slugify(input.nameFr) || `rug-${Date.now().toString(36)}`),
-        sku: input.sku ?? generateRugSku(input.type),
+        sku: input.sku ?? generateRugSku(input.originRegion),
         nameFr: input.nameFr,
         nameEn: input.nameEn,
         nameAr: input.nameAr ?? null,
-        type: input.type,
         widthCm: input.widthCm,
         lengthCm: input.lengthCm,
         weightKg: input.weightKg,
@@ -171,6 +169,8 @@ export async function POST(request: Request) {
         stock,
         status,
         isMadeToOrder: input.isMadeToOrder,
+        bespokePriceUnit: input.bespokePriceUnit ?? null,
+        bespokeColorPrices: input.bespokeColorPrices ?? [],
         photos: input.photos,
         videoUrl: input.videoUrl ?? null,
         certificateId: input.certificateId ?? null,

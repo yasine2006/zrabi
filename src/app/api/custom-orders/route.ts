@@ -1,10 +1,15 @@
 import { Currency } from "@prisma/client";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db";
-import { handleApiError, readJson } from "@/lib/api/errors";
+import { ApiError, handleApiError, readJson } from "@/lib/api/errors";
 import { enforceRateLimit } from "@/lib/api/rate-limit";
 import { generateCustomOrderReference } from "@/lib/api/identifiers";
 import { customOrderCreateSchema } from "@/lib/api/schemas";
+import {
+  bespokeQuoteForColors,
+  isBespokePriceUnit,
+  normalizeBespokeColorPrices,
+} from "@/lib/bespoke";
 import {
   convertFromMad,
   formatPrice,
@@ -35,7 +40,41 @@ export async function POST(request: Request) {
 
     const input = customOrderCreateSchema.parse(await readJson(request));
 
-    const budgetMad = roundMoney(input.budgetMad ?? input.budget!);
+    // The atelier's configured rates — not the browser — decide the budget.
+    const rug = await prisma.rug.findUnique({
+      where: { id: input.rugId },
+      select: {
+        isMadeToOrder: true,
+        bespokePriceUnit: true,
+        bespokeColorPrices: true,
+      },
+    });
+
+    if (!rug?.isMadeToOrder || !isBespokePriceUnit(rug.bespokePriceUnit)) {
+      throw new ApiError(
+        422,
+        "This piece is not available for bespoke pricing.",
+        "INVALID_BESPOKE_RUG",
+      );
+    }
+
+    const quote = bespokeQuoteForColors(
+      rug.bespokePriceUnit,
+      normalizeBespokeColorPrices(rug.bespokeColorPrices),
+      input.bespokeColorIds,
+      input.widthCm,
+      input.lengthCm,
+    );
+
+    if (quote.budgetMad <= 0) {
+      throw new ApiError(
+        422,
+        "Choose at least one priced colour for this piece.",
+        "INVALID_BESPOKE_COLOUR",
+      );
+    }
+
+    const budgetMad = roundMoney(quote.budgetMad);
     const depositMad = roundMoney(
       (budgetMad * CUSTOM_ORDER_DEPOSIT_PERCENT) / 100,
     );
@@ -53,7 +92,6 @@ export async function POST(request: Request) {
         fullName: input.fullName,
         email: input.email,
         phone: input.phone,
-        rugType: input.rugType ?? null,
         widthCm: input.widthCm,
         lengthCm: input.lengthCm,
         woolColors: input.woolColors,

@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { BLOG_POSTS } from "@/lib/blog";
+import { getPublishedBlogPosts } from "@/lib/blog-server";
 import { LEGAL_SLUGS } from "@/lib/legal";
 import { getStorefrontRugs } from "@/lib/storefront";
 
@@ -35,12 +35,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.3,
   }));
 
-  const blogRoutes: MetadataRoute.Sitemap = BLOG_POSTS.map((post) => ({
-    url: `${base}/blog/${post.slug}`,
-    lastModified: new Date(post.publishedAt),
-    changeFrequency: "monthly",
-    priority: 0.6,
-  }));
+  // Only articles published from the admin "Journal" tab are listed.
+  let blogRoutes: MetadataRoute.Sitemap = [];
+  try {
+    const posts = await getPublishedBlogPosts(100);
+    blogRoutes = posts.map((post) => ({
+      url: `${base}/blog/${post.slug}`,
+      lastModified: new Date(post.publishedAt),
+      changeFrequency: "monthly",
+      priority: 0.6,
+    }));
+  } catch {
+    blogRoutes = [];
+  }
 
   let rugRoutes: MetadataRoute.Sitemap = [];
 

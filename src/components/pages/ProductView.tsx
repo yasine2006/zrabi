@@ -3,7 +3,6 @@
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowRight,
-  ArrowUpRight,
   BadgeCheck,
   Check,
   ChevronDown,
@@ -35,7 +34,6 @@ import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
 import { RugCard } from "@/components/RugCard";
 import { useStore } from "@/context/StoreContext";
 import type { SerializedRug } from "@/lib/api/serializers";
-import { rugTypeLabel } from "@/lib/i18n";
 import { cn } from "@/lib/utils";
 import { getRugWhatsAppLink } from "@/lib/whatsapp";
 
@@ -263,10 +261,10 @@ export function ProductView({ rug, related }: ProductViewProps) {
           </Link>
           <span>/</span>
           <Link
-            href={`/shop?type=${rug.type}`}
+            href={`/shop?region=${encodeURIComponent(rug.originRegion)}`}
             className="transition hover:text-terracotta"
           >
-            {rugTypeLabel(rug.type, locale)}
+            {rug.originRegion}
           </Link>
           <span>/</span>
           <span className="text-ink/65">
@@ -452,10 +450,10 @@ export function ProductView({ rug, related }: ProductViewProps) {
                         src={photo}
                         alt={
                           locale === "ar"
-                            ? `${rug.nameAr ?? rug.nameFr} — ${rugTypeLabel(rug.type, locale)}`
+                            ? `${rug.nameAr ?? rug.nameFr} — ${rug.originRegion}`
                             : locale === "en"
-                              ? `${rug.nameAr ?? rug.nameEn} — ${rugTypeLabel(rug.type, locale)}`
-                              : `${rug.nameFr} — ${rugTypeLabel(rug.type, locale)}`
+                              ? `${rug.nameEn} — ${rug.originRegion}`
+                              : `${rug.nameFr} — ${rug.originRegion}`
                         }
                         fill
                         priority
@@ -560,7 +558,7 @@ export function ProductView({ rug, related }: ProductViewProps) {
           <div className="flex items-center justify-between gap-3">
             <p className="eyebrow flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5" />
-              {rugTypeLabel(rug.type, locale)} · {rug.sku}
+              {rug.originRegion} · {rug.sku}
             </p>
             <button
               type="button"
@@ -803,75 +801,12 @@ export function ProductView({ rug, related }: ProductViewProps) {
         </div>
       </section>
 
-      {/* Artisan */}
-      {rug.artisan ? (
-        <section className="border-y border-line/70 bg-surface/40">
-          <div className="container-page grid gap-8 py-14 lg:grid-cols-[0.55fr_1.45fr] lg:items-center lg:gap-14">
-            <div className="flex items-center gap-4 lg:block">
-              <div className="relative h-24 w-24 shrink-0 overflow-hidden rounded-2xl bg-wool lg:h-56 lg:w-full lg:rounded-[1.6rem]">
-                {rug.artisan.photoUrl ? (
-                  <Image
-                    src={rug.artisan.photoUrl}
-                    alt={
-                      locale === "ar"
-                        ? rug.artisan.nameFr
-                        : locale === "en"
-                          ? rug.artisan.nameEn
-                          : rug.artisan.nameFr
-                    }
-                    fill
-                    sizes="(min-width: 1024px) 26vw, 96px"
-                    className="object-cover"
-                  />
-                ) : null}
-              </div>
-              <div className="lg:mt-4">
-                <p className="text-[0.58rem] font-bold uppercase tracking-[0.18em] text-terracotta">
-                  {t("L’artisane", "The artisan")}
-                </p>
-                <p className="mt-1 font-serif text-2xl font-semibold">
-                  {locale === "ar"
-                    ? rug.artisan.nameFr
-                    : locale === "en"
-                      ? rug.artisan.nameEn
-                      : rug.artisan.nameFr}
-                </p>
-                <p className="mt-0.5 text-xs text-muted">
-                  {rug.artisan.village} · {rug.artisan.region}
-                </p>
-              </div>
-            </div>
-
-            <div>
-              <p className="eyebrow flex items-center gap-2">
-                <Sparkles className="h-3.5 w-3.5" />
-                {t("Derrière le métier", "Behind the craft")}
-              </p>
-              <blockquote className="mt-4 max-w-2xl font-serif text-2xl font-medium leading-[1.3] sm:text-3xl">
-                {locale === "ar"
-                  ? `« ${rug.artisan.bioFr} »`
-                  : locale === "en"
-                    ? `“${rug.artisan.bioEn}”`
-                    : `« ${rug.artisan.bioFr} »`}
-              </blockquote>
-              <Link
-                href="/our-story"
-                className="mt-5 inline-flex items-center gap-1.5 border-b border-terracotta/30 pb-1 text-xs font-semibold text-terracotta transition hover:border-terracotta"
-              >
-                {t("Découvrir nos ateliers", "Discover our ateliers")}
-                <ArrowUpRight className="h-3.5 w-3.5" />
-              </Link>
-            </div>
-          </div>
-        </section>
-      ) : null}
-
       {/* Related */}
       {related.length > 0 ? (
         <section className="container-page py-16 sm:py-20">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <p className="eyebrow">{t("Même famille", "Same family")}</p>
+              <p className="eyebrow">{t("Même région", "Same region")}</p>
               <h2 className="mt-2 font-serif text-3xl font-semibold sm:text-4xl">
                 {t(
                   "D’autres pièces à découvrir.",
@@ -880,7 +815,7 @@ export function ProductView({ rug, related }: ProductViewProps) {
               </h2>
             </div>
             <Link
-              href={`/shop?type=${rug.type}`}
+              href={`/shop?region=${encodeURIComponent(rug.originRegion)}`}
               className="group inline-flex items-center gap-2 text-sm font-semibold text-terracotta"
             >
               {t("Voir la collection", "See the collection")}

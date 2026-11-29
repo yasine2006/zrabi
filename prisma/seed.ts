@@ -10,8 +10,9 @@
  *   npm run db:seed
  */
 
-import { PrismaClient, Prisma, RugType, RugStatus, Currency, Role } from "@prisma/client";
+import { PrismaClient, Prisma, RugStatus, Currency, Role } from "@prisma/client";
 import { hashPassword } from "../src/lib/admin/crypto";
+import { defaultBespokeColorPrices } from "../src/lib/bespoke";
 
 const prisma = new PrismaClient();
 
@@ -105,43 +106,17 @@ const shippingZones: Array<{
 
 const artisans = [
   {
-    slug: "fatima-ait-bouzid",
-    nameFr: "Fatima Ait Bouzid",
-    nameEn: "Fatima Ait Bouzid",
+    slug: "yamna-amhrouch",
+    nameFr: "Yamna Amhrouch",
+    nameEn: "Yamna Amhrouch",
     bioFr:
-      "Née à Aït Bouguemez, dans le Moyen Atlas, Fatima tisse depuis l'âge de quatorze ans. Elle perpétue les motifs en losange des Beni Ourain, transmis par sa grand-mère, et signe aujourd'hui des pièces en laine vierge pour des collectionneurs du monde entier.",
+      "Yamna Amhrouch, née en 1950, tisse à la main depuis son plus jeune âge. Elle perpétue le geste des tisserandes du Moyen Atlas et travaille la laine sans machine. Tanakra Atlas s'appuie sur son savoir-faire et sur l'histoire transmise par les femmes marocaines qui, depuis 1921, tissent et font vivre les tapis de l'Atlas.",
     bioEn:
-      "Born in Aït Bouguemez in the Middle Atlas, Fatima has been weaving since she was fourteen. She keeps alive the diamond motifs of the Beni Ourain, handed down by her grandmother, and now creates undyed wool pieces for collectors around the world.",
-    village: "Aït Bouguemez",
-    region: "Moyen Atlas — Province d'Azilal",
-    photoUrl: "/images/artisans/fatima-weaving.jpg",
-    craftSince: 1987,
-  },
-  {
-    slug: "khadija-ait-oussaden",
-    nameFr: "Khadija Ait Oussaden",
-    nameEn: "Khadija Ait Oussaden",
-    bioFr:
-      "Installée à Tahannaout, au pied du Haut Atlas, Khadija est spécialiste du kilim et du hanbel. Elle teint elle-même ses laines avec des écorces de grenade et de la garance, puis compose des trames géométriques inspirées des tapis de la vallée de l'Ourika.",
-    bioEn:
-      "Based in Tahannaout at the foot of the High Atlas, Khadija specialises in kilim and hanbel flatweaves. She dyes her own wool with pomegranate peel and madder root, then composes geometric patterns inspired by the rugs of the Ourika valley.",
-    village: "Tahannaout",
-    region: "Haut Atlas — Al Haouz",
-    photoUrl: "/images/artisans/traditional-loom.jpg",
-    craftSince: 1994,
-  },
-  {
-    slug: "aicha-el-moudden",
-    nameFr: "Aïcha El Moudden",
-    nameEn: "Aicha El Moudden",
-    bioFr:
-      "Dans la plaine du Haouz, près de Chichaoua, Aïcha transforme chutes de tissus et fibres recyclées en boucherouites éclatantes. Son atelier réunit huit tisserandes et reverse une part de chaque vente à l'école du village.",
-    bioEn:
-      "On the Haouz plain near Chichaoua, Aicha turns fabric offcuts and recycled fibres into vivid boucherouites. Her workshop brings together eight weavers and gives a share of every sale back to the village school.",
-    village: "Chichaoua",
-    region: "Haouz — Marrakech-Safi",
-    photoUrl: "/images/artisans/carpet-women.jpg",
-    craftSince: 2001,
+      "Yamna Amhrouch, born in 1950, has woven by hand since she was a child. She carries on the hand-weaving gestures of the Middle Atlas women and works wool without a machine. Tanakra Atlas draws on her craft and on a history carried by Moroccan women who, since 1921, have woven and kept Atlas rugs alive.",
+    village: "À préciser",
+    region: "À préciser",
+    photoUrl: "/images/artisans/yamna-amhrouch.jpg",
+    craftSince: null,
   },
 ];
 
@@ -155,7 +130,6 @@ type SeedRug = {
   nameFr: string;
   nameEn: string;
   nameAr?: string;
-  type: RugType;
   widthCm: number;
   lengthCm: number;
   weightKg: number;
@@ -208,7 +182,6 @@ const rugs: SeedRug[] = [
     nameFr: "Atlas Neige",
     nameEn: "Atlas Snow",
     nameAr: "ثلج الأطلس",
-    type: RugType.BENI_OURAIN,
     widthCm: 200,
     lengthCm: 300,
     weightKg: 12.5,
@@ -236,7 +209,7 @@ const rugs: SeedRug[] = [
     ],
     videoUrl: "https://cdn.zarbia-atlas.ma/videos/atlas-neige-weaving.mp4",
     certificateId: "ZA-CERT-2026-0001",
-    artisanSlug: "fatima-ait-bouzid",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "lune-berbere-beni-ourain",
@@ -244,7 +217,6 @@ const rugs: SeedRug[] = [
     nameFr: "Lune Berbère",
     nameEn: "Berber Moon",
     nameAr: "قمر أمازيغي",
-    type: RugType.BENI_OURAIN,
     widthCm: 150,
     lengthCm: 250,
     weightKg: 8.2,
@@ -272,7 +244,7 @@ const rugs: SeedRug[] = [
       photo("photo-1618221195710-dd6b41faaea6"),
     ],
     certificateId: "ZA-CERT-2026-0002",
-    artisanSlug: "fatima-ait-bouzid",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "jardin-azilal",
@@ -280,7 +252,6 @@ const rugs: SeedRug[] = [
     nameFr: "Jardin d'Azilal",
     nameEn: "Azilal Garden",
     nameAr: "حديقة أزيلال",
-    type: RugType.AZILAL,
     widthCm: 160,
     lengthCm: 240,
     weightKg: 7.8,
@@ -307,7 +278,7 @@ const rugs: SeedRug[] = [
       photo("photo-1600566753086-00f18fb6b3ea"),
     ],
     certificateId: "ZA-CERT-2026-0003",
-    artisanSlug: "fatima-ait-bouzid",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "sentier-de-l-atlas-azilal",
@@ -315,7 +286,6 @@ const rugs: SeedRug[] = [
     nameFr: "Sentier de l'Atlas",
     nameEn: "Atlas Path",
     nameAr: "طريق الأطلس",
-    type: RugType.AZILAL,
     widthCm: 85,
     lengthCm: 300,
     weightKg: 6.4,
@@ -342,7 +312,7 @@ const rugs: SeedRug[] = [
       photo("photo-1493663284031-b7e3aefcae8e"),
     ],
     certificateId: "ZA-CERT-2026-0004",
-    artisanSlug: "fatima-ait-bouzid",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "confettis-de-chichaoua",
@@ -350,7 +320,6 @@ const rugs: SeedRug[] = [
     nameFr: "Confettis de Chichaoua",
     nameEn: "Chichaoua Confetti",
     nameAr: "أزهار شيشاوة",
-    type: RugType.BOUCHEROUITE,
     widthCm: 120,
     lengthCm: 180,
     weightKg: 4.2,
@@ -377,7 +346,7 @@ const rugs: SeedRug[] = [
       photo("photo-1567016432779-094069958ea5"),
     ],
     certificateId: "ZA-CERT-2026-0005",
-    artisanSlug: "aicha-el-moudden",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "roseraie-de-haouz",
@@ -385,7 +354,6 @@ const rugs: SeedRug[] = [
     nameFr: "Roseraie du Haouz",
     nameEn: "Haouz Rose Garden",
     nameAr: "حديقة ورود الحوز",
-    type: RugType.BOUCHEROUITE,
     widthCm: 150,
     lengthCm: 210,
     weightKg: 5.6,
@@ -412,7 +380,7 @@ const rugs: SeedRug[] = [
       photo("photo-1550226891-ef816aed4a98"),
     ],
     certificateId: "ZA-CERT-2026-0006",
-    artisanSlug: "aicha-el-moudden",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "ocre-de-tahannaout-kilim",
@@ -420,7 +388,6 @@ const rugs: SeedRug[] = [
     nameFr: "Ocre de Tahannaout",
     nameEn: "Tahannaout Ochre",
     nameAr: "أُكْر تاحناوت",
-    type: RugType.KILIM,
     widthCm: 170,
     lengthCm: 260,
     weightKg: 6.8,
@@ -448,7 +415,7 @@ const rugs: SeedRug[] = [
     ],
     videoUrl: "https://cdn.zarbia-atlas.ma/videos/ocre-tahannaout-loom.mp4",
     certificateId: "ZA-CERT-2026-0007",
-    artisanSlug: "khadija-ait-oussaden",
+    artisanSlug: "yamna-amhrouch",
   },
   {
     slug: "nuit-de-l-ourika-hanbel",
@@ -456,7 +423,6 @@ const rugs: SeedRug[] = [
     nameFr: "Nuit de l'Ourika",
     nameEn: "Ourika Night",
     nameAr: "ليلة أوريكا",
-    type: RugType.HANBEL,
     widthCm: 160,
     lengthCm: 280,
     weightKg: 9.1,
@@ -483,7 +449,7 @@ const rugs: SeedRug[] = [
       photo("photo-1598300056393-4aac492f4344"),
     ],
     certificateId: "ZA-CERT-2026-0008",
-    artisanSlug: "khadija-ait-oussaden",
+    artisanSlug: "yamna-amhrouch",
   },
 ];
 
@@ -576,7 +542,6 @@ async function main() {
       nameFr: rug.nameFr,
       nameEn: rug.nameEn,
       nameAr: rug.nameAr ?? null,
-      type: rug.type,
       widthCm: rug.widthCm,
       lengthCm: rug.lengthCm,
       weightKg: new Prisma.Decimal(rug.weightKg.toFixed(2)),
@@ -597,6 +562,10 @@ async function main() {
       status: rug.status,
       reservedUntil: rug.reservedUntil ?? null,
       isMadeToOrder: rug.isMadeToOrder,
+      bespokePriceUnit: rug.isMadeToOrder ? "M2" : null,
+      bespokeColorPrices: rug.isMadeToOrder
+        ? (defaultBespokeColorPrices() as unknown as Prisma.InputJsonValue)
+        : Prisma.DbNull,
       photos: gallery(rug.photos),
       videoUrl: rug.videoUrl ?? null,
       certificateId: rug.certificateId,

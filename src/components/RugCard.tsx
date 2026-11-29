@@ -4,10 +4,10 @@ import { motion, useReducedMotion } from "framer-motion";
 import { ArrowUpRight, Heart, Plus, ShoppingBag } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { useState } from "react";
+import { forwardRef, useState } from "react";
 import { useStore } from "@/context/StoreContext";
 import type { SerializedRug } from "@/lib/api/serializers";
-import { rugTypeLabel } from "@/lib/i18n";
+
 import { cn } from "@/lib/utils";
 
 interface RugCardProps {
@@ -16,7 +16,10 @@ interface RugCardProps {
   index?: number;
 }
 
-export function RugCard({ rug, priority = false, index = 0 }: RugCardProps) {
+export const RugCard = forwardRef<HTMLElement, RugCardProps>(function RugCard(
+  { rug, priority = false, index = 0 },
+  ref,
+) {
   const {
     addToCart,
     formatRug,
@@ -49,8 +52,19 @@ export function RugCard({ rug, priority = false, index = 0 }: RugCardProps) {
             `${Math.max(rug.stock, 1)} في المخزون`,
           );
 
+  // Helper to get localized size label
+  const sizeLabel = (locale: string) => {
+    if (locale === "ar") return rug.sizeAr ?? rug.sizeEn ?? rug.sizeFr ?? "—";
+    if (locale === "en") return rug.sizeEn ?? rug.sizeFr ?? "—";
+    return rug.sizeFr ?? rug.sizeEn ?? "—";
+  };
+
+  const sizeValue = sizeLabel(locale);
+  const colorValue = rug.colorAr ?? rug.colorEn ?? rug.colorFr ?? "—";
+
   return (
     <motion.article
+      ref={ref}
       layout
       initial={reduceMotion ? false : { opacity: 0, y: 18 }}
       animate={{ opacity: 1, y: 0 }}
@@ -194,7 +208,13 @@ export function RugCard({ rug, priority = false, index = 0 }: RugCardProps) {
         <div className="flex items-start justify-between gap-2">
           <div>
             <p className="text-[0.6rem] font-semibold uppercase tracking-[0.2em] text-terracotta/85">
-              {rugTypeLabel(rug.type, locale)}
+              {rug.originRegion}
+            </p>
+            <p className="text-[0.62rem] text-muted">
+              {t("Couleur", "Color", "اللون")}: {colorValue}
+            </p>
+            <p className="text-[0.62rem] text-muted">
+              {t("Taille", "Size", "الحجم")}: {sizeValue}
             </p>
             <h3 className="mt-1.5 font-serif text-[1.45rem] font-semibold leading-[1.1] tracking-[-0.02em]">
               <Link
@@ -254,4 +274,4 @@ export function RugCard({ rug, priority = false, index = 0 }: RugCardProps) {
       </div>
     </motion.article>
   );
-}
+});
