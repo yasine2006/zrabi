@@ -969,13 +969,14 @@ export function CustomOrderView() {
 
         {/* Live quote */}
         <aside className="lg:sticky lg:top-[5.6rem]">
-          <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-ink text-background shadow-lift">
-            <div className="border-b border-white/10 px-5 py-4">
-              <p className="flex items-center gap-1.5 text-[0.58rem] font-bold uppercase tracking-[0.2em] text-gold">
+          <div className="relative overflow-hidden rounded-[1.6rem] border border-line bg-gradient-to-br from-background via-surface/60 to-background shadow-soft">
+            <div className="pointer-events-none absolute inset-0 bg-zellige opacity-[0.08]" />
+            <div className="relative border-b border-line/70 px-5 py-4">
+              <p className="flex items-center gap-1.5 text-[0.58rem] font-bold uppercase tracking-[0.2em] text-terracotta">
                 <Sparkles className="h-3 w-3" />
                 {t("Estimation en direct", "Live estimate")}
               </p>
-              <p className="mt-1 font-serif text-2xl font-semibold">
+              <p className="mt-1 font-serif text-2xl font-semibold text-ink">
                 {locale === "ar"
                   ? selectedRug?.nameAr ?? selectedRug?.nameFr ?? "—"
                   : locale === "en"
@@ -983,16 +984,16 @@ export function CustomOrderView() {
                     : selectedRug?.nameFr ?? "—"}{" "}
                 · {widthCm} × {lengthCm}
               </p>
-              <p className="mt-0.5 text-[0.66rem] text-background/55">
+              <p className="mt-0.5 text-[0.66rem] text-muted">
                 {rateDisplay}
                 {unitDisplay} · {area.toFixed(2)} m²
                 {quote.color ? ` · ${colorLabel(quote.color, locale)}` : ""}
               </p>
             </div>
 
-            <div className="space-y-3 px-5 py-5">
+            <div className="relative space-y-3 px-5 py-5">
               <div className="flex items-baseline justify-between">
-                <span className="text-[0.68rem] uppercase tracking-[0.14em] text-background/55">
+                <span className="text-[0.68rem] uppercase tracking-[0.14em] text-muted">
                   {t("Budget indicatif", "Indicative budget")}
                 </span>
                 <motion.span
@@ -1000,41 +1001,41 @@ export function CustomOrderView() {
                   initial={reduceMotion ? false : { opacity: 0.35, y: -4 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.25 }}
-                  className="font-serif text-3xl font-semibold text-background"
+                  className="font-serif text-3xl font-semibold text-ink"
                 >
                   {displayMad(budgetMad)}
                 </motion.span>
               </div>
 
-              <div className="flex items-center justify-between rounded-xl bg-gold/15 px-3.5 py-2.5">
-                <span className="text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-gold">
+              <div className="flex items-center justify-between rounded-xl border border-terracotta/20 bg-terracotta/10 px-3.5 py-2.5">
+                <span className="text-[0.64rem] font-semibold uppercase tracking-[0.12em] text-terracotta">
                   {t("Acompte 30 %", "30% deposit")}
                 </span>
-                <span className="font-serif text-xl font-semibold text-gold">
+                <span className="font-serif text-xl font-semibold text-terracotta">
                   {displayMad(depositMad)}
                 </span>
               </div>
 
-              <dl className="space-y-2 border-t border-white/10 pt-3 text-[0.7rem] text-background/65">
+              <dl className="space-y-2 border-t border-line/70 pt-3 text-[0.7rem] text-muted">
                 <div className="flex justify-between gap-3">
                   <dt>{t("Pièce", "Piece", "القطعة")}</dt>
-                  <dd className="text-right text-background/85">
+                  <dd className="text-right font-medium text-ink/80">
                     {selectedRug?.originRegion ?? "—"}
                   </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt>{t("Surface", "Area")}</dt>
-                  <dd className="text-background/85">{area.toFixed(2)} m²</dd>
+                  <dd className="font-medium text-ink/80">{area.toFixed(2)} m²</dd>
                 </div>
                 <div className="flex justify-between">
                   <dt>{t("Couleurs", "Colours", "الألوان")}</dt>
-                  <dd className="text-right text-background/85">
+                  <dd className="text-right font-medium text-ink/80">
                     {colours.length}
                   </dd>
                 </div>
                 <div className="flex justify-between">
                   <dt>{t("Motif", "Pattern")}</dt>
-                  <dd className="text-background/85">
+                  <dd className="font-medium text-ink/80">
                     {locale === "ar"
                       ? selectedPattern.labelFr
                       : locale === "en"
@@ -1044,13 +1045,13 @@ export function CustomOrderView() {
                 </div>
                 <div className="flex justify-between">
                   <dt>{t("Tissage estimé", "Estimated weaving")}</dt>
-                  <dd className="text-background/85">
+                  <dd className="font-medium text-ink/80">
                     {lead.min}–{lead.max} {t("sem.", "wks")}
                   </dd>
                 </div>
               </dl>
 
-              <p className="border-t border-white/10 pt-3 text-[0.62rem] leading-relaxed text-background/45">
+              <p className="border-t border-line/70 pt-3 text-[0.62rem] leading-relaxed text-muted/70">
                 {t(
                   "Estimation indicative. Le devis ferme est établi après étude du dessin et du métrage exact. Le solde est réglé à l’expédition.",
                   "Indicative estimate. The firm quote follows a review of the drawing and exact yardage. The balance is paid before shipping.",
