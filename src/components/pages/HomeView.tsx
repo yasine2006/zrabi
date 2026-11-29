@@ -808,13 +808,14 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
 
       {/* ------------------------------------------------------------- B2B WHOLESALE */}
       <section className="container-page pb-20 pt-6">
-        <div className="relative overflow-hidden rounded-[2.5rem] border border-gold/30 bg-ink p-8 text-white shadow-2xl sm:p-12 lg:p-16">
-          <div className="pointer-events-none absolute -right-20 -top-20 h-96 w-96 rounded-full bg-gold/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-20 -left-20 h-96 w-96 rounded-full bg-terracotta/20 blur-3xl" />
+        <div className="relative overflow-hidden rounded-[2.5rem] border border-line bg-gradient-to-br from-background via-surface/60 to-background px-6 py-14 shadow-soft sm:px-10 lg:px-16 lg:py-20">
+          <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20" />
+          <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-gold/15 blur-3xl" />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-terracotta/10 blur-3xl" />
 
-          <div className="relative z-10 grid gap-10 lg:grid-cols-[1.2fr_0.8fr] lg:items-center">
+          <div className="relative z-10 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-center">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-gold">
+              <span className="inline-flex items-center gap-2 rounded-full border border-terracotta/30 bg-terracotta/10 px-3.5 py-1 text-[0.7rem] font-bold uppercase tracking-[0.2em] text-terracotta">
                 <Building2 className="h-3.5 w-3.5" />
                 {t(
                   "Service B2B · Vente en Gros & Projets",
@@ -823,7 +824,7 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
                 )}
               </span>
 
-              <h2 className="mt-5 font-serif text-3xl font-semibold leading-[1.05] tracking-[-0.03em] sm:text-5xl lg:text-[3.2rem]">
+              <h2 className="mt-5 font-serif text-3xl font-semibold leading-[1.05] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.2rem]">
                 {t(
                   "Vous aménagez un riad, un hôtel ou une boutique ?",
                   "Furnishing a luxury riad, hotel or boutique?",
@@ -831,7 +832,7 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
                 )}
               </h2>
 
-              <p className="mt-4 max-w-xl text-sm leading-[1.8] text-white/80 sm:text-base">
+              <p className="mt-4 max-w-xl text-sm leading-[1.8] text-muted sm:text-base">
                 {t(
                   "Architectes d'intérieur, hôteliers et décorateurs : la Coopérative Tanakra Atlas tisse vos collections sur mesure avec tarifs dégressifs d'atelier, échantillons de laine et expédition sécurisée dans le monde entier.",
                   "Interior architects, hospitality directors and international curators: Cooperative Tanakra Atlas crafts bespoke collections directly from the loom with volume atelier rates and global freight.",
@@ -839,62 +840,80 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
                 )}
               </p>
 
-              <div className="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-3">
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                  <p className="text-sm font-bold text-gold">
-                    {t("Tarifs d'Atelier", "Direct Atelier Rates", "أسعار الورشة التفضيلية")}
-                  </p>
-                  <p className="mt-1 text-xs text-white/70">
-                    {t(
+              <div className="mt-8 grid gap-3 sm:grid-cols-3">
+                {[
+                  {
+                    icon: Layers,
+                    title: t(
+                      "Tarifs d'Atelier",
+                      "Direct Atelier Rates",
+                      "أسعار الورشة التفضيلية",
+                    ),
+                    detail: t(
                       "Prix dégressifs pour volumes et projets.",
                       "Volume discounts for hotels and villas.",
                       "أثمنة تنازلية للمشاريع الكبرى.",
-                    )}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                  <p className="text-sm font-bold text-gold">
-                    {t("Sur Mesure & Plans", "Custom Blueprints", "مقاسات ونقوش مخصصة")}
-                  </p>
-                  <p className="mt-1 text-xs text-white/70">
-                    {t(
+                    ),
+                  },
+                  {
+                    icon: Sparkles,
+                    title: t(
+                      "Sur Mesure & Plans",
+                      "Custom Blueprints",
+                      "مقاسات ونقوش مخصصة",
+                    ),
+                    detail: t(
                       "Tissage selon vos plans et votre nuancier.",
                       "Woven to match your exact color palettes.",
                       "نسيج دقيق حسب مخططاتك وتدرجاتك.",
-                    )}
-                  </p>
-                </div>
-                <div className="rounded-2xl border border-white/10 bg-white/5 p-4 backdrop-blur">
-                  <p className="text-sm font-bold text-gold">
-                    {t("Export & Certificats", "Export & Provenance", "تصدير وشهادات معتمدة")}
-                  </p>
-                  <p className="mt-1 text-xs text-white/70">
-                    {t(
+                    ),
+                  },
+                  {
+                    icon: BadgeCheck,
+                    title: t(
+                      "Export & Certificats",
+                      "Export & Provenance",
+                      "تصدير وشهادات معتمدة",
+                    ),
+                    detail: t(
                       "Certificats nominatifs et fret DHL/Aramex.",
                       "Nominal certificates and insured freight.",
                       "شهادات أصالة وشحن دولي سريع ومؤمن.",
-                    )}
-                  </p>
-                </div>
+                    ),
+                  },
+                ].map(({ icon: Icon, title, detail }) => (
+                  <div
+                    key={title}
+                    className="rounded-2xl border border-line/70 bg-background/80 p-4 shadow-sm transition duration-300 hover:border-gold/50 hover:bg-background hover:shadow-card"
+                  >
+                    <span className="mb-3 grid h-9 w-9 place-items-center rounded-full border border-terracotta/20 bg-surface text-terracotta shadow-inner">
+                      <Icon className="h-4 w-4" />
+                    </span>
+                    <p className="text-sm font-bold text-ink">{title}</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      {detail}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
 
-            <div className="relative rounded-3xl border border-white/15 bg-white/5 p-6 backdrop-blur sm:p-8 lg:justify-self-end">
+            <div className="relative rounded-3xl border border-line bg-background/85 p-6 shadow-soft backdrop-blur sm:p-8 lg:justify-self-end">
               <div className="flex items-center gap-3">
-                <span className="grid h-12 w-12 place-items-center rounded-full bg-emerald-600 text-white shadow-lg">
+                <span className="grid h-12 w-12 place-items-center rounded-full bg-terracotta text-white shadow-lg">
                   <MessageCircle className="h-6 w-6" />
                 </span>
                 <div>
-                  <p className="text-[0.68rem] font-bold uppercase tracking-wider text-gold">
+                  <p className="text-[0.68rem] font-bold uppercase tracking-wider text-terracotta">
                     {t("Desk WhatsApp Dédié", "Dedicated WhatsApp Desk", "تواصل مباشر مع الإدارة")}
                   </p>
-                  <p className="font-serif text-lg font-semibold text-white">
+                  <p className="font-serif text-lg font-semibold text-ink">
                     {t("Service Pro & Commandes", "Pro Concierge & Orders", "خدمة المشاريع والطلبيات")}
                   </p>
                 </div>
               </div>
 
-              <p className="mt-4 text-xs leading-relaxed text-white/80">
+              <p className="mt-4 text-xs leading-relaxed text-muted">
                 {t(
                   "Échangez directement avec notre direction d'atelier pour recevoir le catalogue professionnel, un devis sous 24h et des échantillons de laine.",
                   "Chat directly with our atelier team to receive the trade catalogue, a quote within 24 hours, and authentic wool swatches.",
@@ -902,13 +921,22 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
                 )}
               </p>
 
+              <p className="mt-4 flex items-center gap-2 text-[0.68rem] font-semibold uppercase tracking-[0.14em] text-terracotta">
+                <Clock className="h-3.5 w-3.5" />
+                {t(
+                  "Devis sous 24h · Échantillons de laine",
+                  "Quote within 24h · Wool swatches",
+                  "عرض سعر خلال 24 ساعة · نماذج صوف",
+                )}
+              </p>
+
               <a
                 href={b2bWhatsAppLink}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-full bg-emerald-600 px-6 py-4 text-sm font-bold text-white shadow-lift transition hover:bg-emerald-500 active:scale-95"
+                className="mt-6 flex w-full items-center justify-center gap-2.5 rounded-full bg-terracotta px-6 py-4 text-sm font-bold text-white shadow-lift transition hover:bg-terracottaDark active:scale-95"
               >
-                <MessageCircle className="h-4 w-4" />
+                <MessageCircle className="h-4 w-4 rtl-flip" />
                 <span>
                   {t(
                     "Contacter le service Pro sur WhatsApp",
