@@ -286,7 +286,7 @@ export function FaqView() {
   return (
     <div className="min-h-screen">
       {/* Header Hero */}
-      <section className="relative overflow-hidden border-b border-line/70 bg-ink text-white">
+      <section className="relative flex min-h-[92vh] items-center overflow-hidden border-b border-line/70 bg-ink text-white lg:h-[640px] lg:min-h-0">
         <Image
           src="/images/hero/faq-hero.jpg"
           alt="Palais et architecture marocaine"
@@ -295,9 +295,10 @@ export function FaqView() {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/70" />
-        <div className="container-page relative z-10 flex min-h-[28rem] flex-col items-center justify-center py-16 text-center sm:py-24">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/40" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
+        <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20 mix-blend-overlay" />
+        <div className="container-page relative z-10 flex flex-col items-center py-16 text-center sm:py-24 lg:py-10">
           <nav
             aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
             className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
@@ -311,11 +312,7 @@ export function FaqView() {
 
           <div className="mt-8 flex flex-col items-center gap-6">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[0.7rem] font-medium tracking-[0.2em] text-gold uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                {t("Questions fréquentes", "Frequently asked", "الأسئلة الشائعة")}
-              </span>
-              <h1 className="mx-auto mt-5 max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
+              <h1 className="mx-auto max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
                 {t(
                   "Tout ce qu’on nous demande avant de choisir.",
                   "Everything people ask before choosing.",
@@ -323,7 +320,7 @@ export function FaqView() {
                 )}
               </h1>
             </div>
-            <p className="mx-auto max-w-2xl text-sm leading-[1.8] text-white/80">
+            <p className="mx-auto max-w-2xl text-pretty text-sm leading-[1.8] text-white/80 sm:text-base">
               {t(
                 "Livraison, authenticité, entretien, paiement et sur-mesure. Si votre question n’est pas ici, écrivez-nous : nous répondons en moins d’un jour ouvré.",
                 "Shipping, authenticity, care, payment and bespoke. If your question is not here, message us: we reply within one business day.",
@@ -336,7 +333,7 @@ export function FaqView() {
 
       <div className="container-page grid gap-8 py-10 lg:grid-cols-[16rem_1fr] lg:gap-12 lg:py-14">
         {/* Sidebar */}
-        <aside>
+        <aside className="min-w-0">
           <div className="lg:sticky lg:top-[5.8rem]">
             <label className="relative block">
               <span className="sr-only">

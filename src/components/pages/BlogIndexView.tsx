@@ -66,7 +66,7 @@ export function BlogIndexView() {
   return (
     <div className="min-h-screen">
       {/* Header Hero */}
-      <section className="relative overflow-hidden border-b border-line/70 bg-ink text-white">
+      <section className="relative flex min-h-[92vh] items-center overflow-hidden border-b border-line/70 bg-ink text-white lg:h-[640px] lg:min-h-0">
         <Image
           src="/images/hero/journal-hero.jpg"
           alt="Architecture et artisanat marocain"
@@ -75,9 +75,10 @@ export function BlogIndexView() {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-black/55" />
-        <div className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/70" />
-        <div className="container-page relative z-10 flex min-h-[28rem] flex-col items-center justify-center py-16 text-center sm:py-24">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/40" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
+        <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20 mix-blend-overlay" />
+        <div className="container-page relative z-10 flex flex-col items-center py-16 text-center sm:py-24 lg:py-10">
           <nav
             aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
             className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
@@ -91,11 +92,7 @@ export function BlogIndexView() {
 
           <div className="mt-8 flex flex-col items-center gap-6">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[0.7rem] font-medium tracking-[0.2em] text-gold uppercase">
-                <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-                {t("Le journal de l’Atlas", "The Atlas journal", "مدونة الأطلس")}
-              </span>
-              <h1 className="mx-auto mt-5 max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
+              <h1 className="mx-auto max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
                 {t(
                   "Comprendre ce que l’on pose sous ses pieds.",
                   "Understanding what you put underfoot.",
@@ -103,7 +100,7 @@ export function BlogIndexView() {
                 )}
               </h1>
             </div>
-            <p className="mx-auto max-w-2xl text-sm leading-[1.8] text-white/80">
+            <p className="mx-auto max-w-2xl text-pretty text-sm leading-[1.8] text-white/80 sm:text-base">
               {t(
                 "Des guides précis sur les traditions, l’entretien et les dimensions. Écrits avec les artisanes, pas avec un catalogue.",
                 "Precise guides on traditions, care and dimensions. Written with the artisans, not with a catalogue.",

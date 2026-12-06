@@ -9,6 +9,7 @@ import {
   ShoppingBag,
   X,
 } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
@@ -30,6 +31,7 @@ export function Navbar() {
     { href: "/shop", label: t("Boutique", "Shop", "المتجر") },
     { href: "/custom-order", label: t("Tapis sur mesure", "Custom Rug", "حسب الطلب") },
     { href: "/our-story", label: t("Notre histoire", "Our Story", "قصتنا") },
+    { href: "/savoir-faire", label: t("Savoir-faire", "The craft", "الصنعة") },
     { href: "/blog", label: t("Journal", "Blog", "المدونة") },
     { href: "/faq", label: "FAQ" },
   ];
@@ -62,41 +64,29 @@ export function Navbar() {
         <Link
           href="/"
           className="group flex shrink-0 items-center gap-3"
-          aria-label={t("Cooperative Tanakra Atlas — accueil", "Cooperative Tanakra Atlas — home", "تعاونية تنكرا أطلس — الرئيسية")}
         >
-          <span className="relative grid h-10 w-10 place-items-center rounded-full border border-terracotta/25 bg-surface text-terracotta transition group-hover:border-terracotta/60">
-            <svg
-              viewBox="0 0 32 32"
-              className="h-5 w-5"
-              fill="none"
-              aria-hidden="true"
-            >
-              <path
-                d="M16 3 27 16 16 29 5 16 16 3Z"
-                stroke="currentColor"
-                strokeWidth="1.3"
-              />
-              <path
-                d="M16 8.5 22.5 16 16 23.5 9.5 16 16 8.5Z"
-                stroke="currentColor"
-                strokeWidth="0.9"
-                opacity="0.7"
-              />
-              <circle cx="16" cy="16" r="1.4" fill="currentColor" />
-            </svg>
+          <span className="relative h-11 w-11 shrink-0 transition duration-300 group-hover:-rotate-3">
+            <Image
+              src="/images/brand/seal.png"
+              alt=""
+              fill
+              sizes="44px"
+              priority
+              className="object-contain"
+            />
           </span>
           <span className="leading-none">
             <span className="block font-serif text-[1.45rem] font-semibold tracking-[0.02em] text-ink">
               Cooperative Tanakra
-            </span>
-            <span className="mt-0.5 block text-[0.57rem] font-semibold uppercase tracking-[0.42em] text-muted">
+            </span>{" "}
+            <span className="mt-0.5 block text-[0.57rem] font-semibold tracking-[0.42em] text-muted">
               Atlas
             </span>
           </span>
         </Link>
 
         <nav
-          className="hidden items-center gap-7 lg:flex"
+          className="hidden items-center gap-5 lg:flex xl:gap-7"
           aria-label={t("Navigation principale", "Main navigation", "التنقل الرئيسي")}
         >
           {links.map((link) => (
@@ -194,7 +184,7 @@ export function Navbar() {
                   "h-7 rounded-full px-2.5 text-[0.62rem] font-bold uppercase tracking-[0.12em] transition",
                   locale === code
                     ? "bg-ink text-background"
-                    : "text-ink/55 hover:text-ink",
+                    : "text-ink/75 hover:text-ink",
                 )}
               >
                 {code}
@@ -204,7 +194,7 @@ export function Navbar() {
 
           <Link
             href="/admin"
-            className="hidden h-9 items-center gap-1.5 rounded-full px-2.5 text-[0.68rem] font-semibold text-ink/55 transition hover:text-terracotta xl:flex"
+            className="hidden h-9 items-center gap-1.5 rounded-full px-2.5 text-[0.68rem] font-semibold text-ink/75 transition hover:text-terracotta xl:flex"
             title={t("Administration", "Admin", "الإدارة")}
           >
             <LockKeyhole className="h-3.5 w-3.5" />

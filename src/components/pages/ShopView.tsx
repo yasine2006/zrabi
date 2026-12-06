@@ -354,7 +354,7 @@ export function ShopView({ rugs, initialRegion }: ShopViewProps) {
   return (
     <div className="min-h-screen">
       {/* Header */}
-      <section className="relative overflow-hidden border-b border-line/70">
+      <section className="relative flex min-h-[92vh] items-center overflow-hidden border-b border-line/70 lg:h-[640px] lg:min-h-0">
         <Image
           src="/images/hero/shop-hero.jpg"
           alt={t("Galerie des tapis marocains authentiques", "Authentic Moroccan rugs gallery", "معرض الزرابي المغربية الأصيلة")}
@@ -363,14 +363,14 @@ export function ShopView({ rugs, initialRegion }: ShopViewProps) {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="pointer-events-none absolute inset-0 bg-black/55" />
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/45 via-black/45 to-black/70" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/40" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
         <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20 mix-blend-overlay" />
 
-        <div className="container-page relative z-10 flex min-h-[30rem] flex-col items-center justify-center py-16 text-center sm:py-24 lg:py-28">
+        <div className="container-page relative z-10 flex flex-col items-center py-16 text-center sm:py-24 lg:py-10">
           <nav
             aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
-            className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/70"
+            className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
           >
             <Link href="/" className="transition hover:text-gold">
               {t("Accueil", "Home", "الرئيسية")}
@@ -381,11 +381,7 @@ export function ShopView({ rugs, initialRegion }: ShopViewProps) {
 
           <div className="mt-8 flex flex-col items-center gap-6">
             <div>
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-black/40 px-3.5 py-1 text-[0.64rem] font-bold uppercase tracking-[0.22em] text-gold shadow-sm backdrop-blur-md">
-                <Sparkles className="h-3 w-3 text-gold" />
-                {t("Collection permanente", "Permanent collection", "المجموعة الدائمة")}
-              </span>
-              <h1 className="mx-auto mt-5 max-w-3xl text-balance font-serif text-[3.2rem] font-semibold leading-[0.96] tracking-[-0.035em] text-white drop-shadow-md sm:text-[4.4rem]">
+              <h1 className="mx-auto max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
                 {t(
                   "Chaque pièce est une archive.",
                   "Every piece is an archive.",
@@ -393,34 +389,13 @@ export function ShopView({ rugs, initialRegion }: ShopViewProps) {
                 )}
               </h1>
             </div>
-            <p className="mx-auto max-w-2xl text-base leading-[1.8] text-white/85 drop-shadow-sm">
+            <p className="mx-auto max-w-2xl text-pretty text-sm leading-[1.8] text-white/80 sm:text-base">
               {t(
                 "Nous ne produisons pas de séries. Les tapis présentés ici ont été noués une seule fois, dans un village précis, par une artisane dont le nom figure sur le certificat.",
                 "We do not produce collections. The rugs shown here were knotted once, in a specific village, by an artisan whose name appears on the certificate.",
                 "نحن لا ننتج سلاسل. الزرابي المعروضة هنا نُسجت مرة واحدة، في قرية محددة، على يد حرفية يظهر اسمها على الشهادة.",
               )}
             </p>
-          </div>
-
-          <div className="mt-12 flex flex-wrap items-center justify-center gap-x-12 gap-y-5 border-t border-white/20 pt-7 text-[0.66rem] uppercase tracking-[0.2em] text-white/80">
-            <span>
-              <strong className="stat-num mr-2 font-serif text-3xl font-bold text-gold drop-shadow-sm">
-                {rugs.length}
-              </strong>{" "}
-              {t("pièces au catalogue", "pieces in the catalogue", "قطعة في الكتالوج")}
-            </span>
-            <span>
-              <strong className="stat-num mr-2 font-serif text-3xl font-bold text-gold drop-shadow-sm">
-                {regionOptions.length}
-              </strong>{" "}
-              {t("régions représentées", "regions represented", "منطقة ممثلة")}
-            </span>
-            <span>
-              <strong className="stat-num mr-2 font-serif text-3xl font-bold text-gold drop-shadow-sm">
-                5
-              </strong>{" "}
-              {t("traditions tissées", "woven traditions", "تقاليد منسوجة")}
-            </span>
           </div>
         </div>
       </section>

@@ -108,8 +108,8 @@ export function generateMetadata(): Metadata {
       description: copy.ogDescription,
     },
     icons: {
-      icon: "/icon.svg",
-      apple: "/icon.svg",
+      icon: "/icon.png",
+      apple: "/apple-icon.png",
     },
     robots: {
       index: true,

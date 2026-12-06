@@ -20,7 +20,7 @@ export function organizationJsonLd(baseUrl: string) {
     "@type": "Organization",
     name: "Cooperative Tanakra Atlas",
     url: baseUrl,
-    logo: `${baseUrl}/icon.svg`,
+    logo: `${baseUrl}/icon.png`,
     description:
       "Tapis marocains authentiques tissés main dans le Moyen Atlas, le Haut Atlas et le Haouz. Pièces uniques, certificat d’origine et livraison internationale.",
     address: {

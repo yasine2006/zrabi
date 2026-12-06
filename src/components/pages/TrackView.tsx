@@ -54,7 +54,7 @@ export function TrackView() {
   return (
     <div className="min-h-screen">
       {/* Header Hero */}
-      <section className="relative overflow-hidden border-b border-line/70 bg-ink text-white">
+      <section className="relative flex min-h-[92vh] items-center overflow-hidden border-b border-line/70 bg-ink text-white lg:h-[640px] lg:min-h-0">
         <Image
           src="https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=85"
           alt="Expédition et soin artisanal"
@@ -63,12 +63,13 @@ export function TrackView() {
           sizes="100vw"
           className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-r from-black/92 via-black/75 to-black/45" />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-black/40" />
-        <div className="container-page relative z-10 py-16 sm:py-24">
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/40" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
+        <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20 mix-blend-overlay" />
+        <div className="container-page relative z-10 flex flex-col items-center py-16 text-center sm:py-24 lg:py-10">
           <nav
             aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
-            className="flex items-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
+            className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
           >
             <Link href="/" className="transition hover:text-gold">
               {t("Accueil", "Home", "الرئيسية")}
@@ -78,14 +79,10 @@ export function TrackView() {
           </nav>
 
           <div className="mt-8 max-w-2xl">
-            <span className="inline-flex items-center gap-2 rounded-full border border-gold/40 bg-gold/10 px-3.5 py-1 text-[0.7rem] font-medium tracking-[0.2em] text-gold uppercase">
-              <span className="h-1.5 w-1.5 rounded-full bg-gold" />
-              {t("Suivi de commande", "Order tracking", "تتبّع الطلب")}
-            </span>
-            <h1 className="mt-5 font-serif text-4xl font-semibold text-white sm:text-5xl">
+            <h1 className="mx-auto max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]">
               {t("Où en est votre pièce ?", "Where is your rug?", "أين وصلت قطعتك؟")}
             </h1>
-            <p className="mt-4 text-base leading-relaxed text-white/80">
+            <p className="mx-auto mt-6 max-w-2xl text-pretty text-sm leading-[1.8] text-white/80 sm:text-base">
               {t(
                 "Suivez chaque étape : tissage, lavage en montagne, finitions et expédition sécurisée.",
                 "Track every stage: weaving, mountain wash, finishing and secure shipping.",

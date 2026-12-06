@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowUpRight, Mail, MapPin, Phone } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
 import { useStore } from "@/context/StoreContext";
 import { getSupportWhatsAppLink } from "@/lib/whatsapp";
@@ -25,26 +26,20 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr_0.7fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-3">
-              <span className="grid h-10 w-10 place-items-center rounded-full border border-terracotta/25 bg-background text-terracotta">
-                <svg viewBox="0 0 32 32" className="h-5 w-5" fill="none">
-                  <path
-                    d="M16 3 27 16 16 29 5 16 16 3Z"
-                    stroke="currentColor"
-                    strokeWidth="1.3"
-                  />
-                  <path
-                    d="M16 8.5 22.5 16 16 23.5 9.5 16 16 8.5Z"
-                    stroke="currentColor"
-                    strokeWidth="0.9"
-                    opacity="0.7"
-                  />
-                </svg>
+              <span className="relative h-11 w-11 shrink-0">
+                <Image
+                  src="/images/brand/seal.png"
+                  alt=""
+                  fill
+                  sizes="44px"
+                  className="object-contain"
+                />
               </span>
               <span className="leading-none">
                 <span className="block font-serif text-2xl font-semibold">
                   Cooperative Tanakra
-                </span>
-                <span className="mt-0.5 block text-[0.57rem] font-semibold uppercase tracking-[0.42em] text-muted">
+                </span>{" "}
+                <span className="mt-0.5 block text-[0.57rem] font-semibold tracking-[0.42em] text-muted">
                   Atlas
                 </span>
               </span>
@@ -99,6 +94,7 @@ export function Footer() {
             <ul className="mt-4 space-y-2.5 text-sm text-ink/70">
               {[
                 ["/our-story", t("Notre histoire", "Our story", "قصتنا ورؤيتنا")],
+                ["/savoir-faire", t("Savoir-faire", "The craft", "الصنعة")],
                 ["/custom-order", t("Tapis sur mesure", "Custom rug", "طلب على المقاس")],
                 ["/blog", t("Le journal", "Journal", "مدونة الزربية")],
                 ["/faq", "FAQ"],

@@ -336,7 +336,7 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
   return (
     <div className="overflow-hidden">
       {/* ---------------------------------------------------------------- HERO */}
-      <section className="relative min-h-[92vh] flex items-center overflow-hidden">
+      <section className="relative flex min-h-[92vh] items-center overflow-hidden lg:h-[640px] lg:min-h-0">
         <Image
           src={HERO_IMAGE}
           alt={t(
@@ -347,17 +347,24 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
           fill
           priority
           sizes="100vw"
-          className="object-cover object-center scale-105 transition-transform duration-1000 ease-out"
+          className="object-cover object-center"
         />
 
         {/* Ambient warmth and text contrast gradient overlays */}
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-ink/95 via-ink/80 to-ink/40" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-ink via-transparent to-black/50" />
-        <div className="pointer-events-none absolute inset-0 bg-zellige opacity-25 mix-blend-overlay" />
+        <div className="pointer-events-none absolute inset-0 bg-zellige opacity-20 mix-blend-overlay" />
 
-        <div className="container-page relative z-10 py-20 sm:py-28 lg:py-36">
+        <div className="container-page relative z-10 flex flex-col items-center py-16 text-center sm:py-24 lg:py-10">
+          <nav
+            aria-label={t("Fil d’Ariane", "Breadcrumb", "مسار التنقل")}
+            className="flex items-center justify-center gap-2 text-[0.66rem] uppercase tracking-[0.2em] text-white/60"
+          >
+            <span className="text-gold">{t("Accueil", "Home", "الرئيسية")}</span>
+          </nav>
+
           <motion.div
-            className="mx-auto max-w-3xl text-center"
+            className="mx-auto mt-8 max-w-3xl text-center"
             initial={reduceMotion ? false : "hidden"}
             animate="visible"
             variants={{
@@ -365,27 +372,12 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
               visible: { transition: { staggerChildren: 0.1 } },
             }}
           >
-            {/* Pill Badge */}
-            <motion.div
-              variants={fadeUp}
-              transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-              className="flex items-center justify-center gap-3"
-            >
-              <span className="inline-flex items-center gap-2 rounded-full border border-gold/60 bg-black/60 px-4 py-1.5 text-[0.68rem] font-bold uppercase tracking-[0.22em] text-gold shadow-lg backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 text-gold animate-pulse" />
-                {t(
-                  "Coopérative Artisanale de l’Atlas · Pièces Uniques",
-                  "Atlas Artisanal Cooperative · Certified Pieces",
-                  "تعاونية نسج الأطلس · قطع فريدة ومعتمدة",
-                )}
-              </span>
-            </motion.div>
 
             {/* Headline */}
             <motion.h1
               variants={fadeUp}
               transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 font-serif text-[3.4rem] font-semibold leading-[0.98] tracking-[-0.03em] text-white drop-shadow-md sm:text-[4.8rem] lg:text-[5.8rem]"
+              className="mx-auto max-w-3xl text-balance font-serif text-[2.9rem] font-semibold leading-[1.02] tracking-[-0.035em] text-white sm:text-[4.2rem]"
             >
               {locale === "ar" ? (
                 <>
@@ -435,7 +427,7 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
             <motion.p
               variants={fadeUp}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-6 max-w-2xl mx-auto text-pretty text-base font-normal leading-[1.8] text-white/90 drop-shadow-sm sm:text-lg"
+              className="mx-auto mt-6 max-w-2xl text-pretty text-sm leading-[1.8] text-white/80 sm:text-base"
             >
               {t(
                 "Des tapis berbères d'exception choisis un à un dans les villages du Moyen et du Haut Atlas. Laine vierge naturelle, teintures végétales et savoir-faire ancestral transmis de mère en fille — expédiés avec certificat d'origine chez vous, partout dans le monde.",
@@ -448,7 +440,7 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
             <motion.div
               variants={fadeUp}
               transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-9 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:items-center"
+              className="mt-8 flex flex-col items-center gap-4 sm:flex-row sm:justify-center sm:items-center"
             >
               <Link
                 href="/shop"
@@ -468,29 +460,6 @@ export function HomeView({ rugs, journalPosts }: HomeViewProps) {
                 {t("Composer mon tapis", "Bespoke commission", "صمم زربيتك الخاصة")}
                 <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 rtl-flip" />
               </Link>
-            </motion.div>
-
-            {/* Live Stats */}
-            <motion.div
-              variants={fadeUp}
-              transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-              className="mt-12 grid grid-cols-2 gap-4 border-t border-white/20 pt-8 sm:grid-cols-4 sm:gap-6"
-            >
-              {[
-                [String(rugs.length || 8), t("pièces uniques", "unique pieces", "قطع فريدة")],
-                ["3", t("villages partenaires", "partner villages", "قرى شريكة بالأطلس")],
-                ["5", t("traditions tissées", "woven traditions", "تقاليد نسج عريقة")],
-                ["100%", t("fait main au Maroc", "handmade in Morocco", "منسوج يدوياً 100%")],
-              ].map(([value, label]) => (
-                <div key={label} className="text-center">
-                  <p className="font-serif text-3xl font-bold leading-none text-gold drop-shadow-sm sm:text-4xl">
-                    {value}
-                  </p>
-                  <p className="mt-1.5 text-[0.66rem] font-medium uppercase tracking-[0.18em] text-white/80">
-                    {label}
-                  </p>
-                </div>
-              ))}
             </motion.div>
           </motion.div>
         </div>

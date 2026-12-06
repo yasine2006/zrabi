@@ -65,7 +65,7 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
     publisher: {
       "@type": "Organization",
       name: "Cooperative Tanakra Atlas",
-      logo: { "@type": "ImageObject", url: `${base}/icon.svg` },
+      logo: { "@type": "ImageObject", url: `${base}/icon.png` },
     },
     mainEntityOfPage: `${base}/blog/${post.slug}`,
   };
