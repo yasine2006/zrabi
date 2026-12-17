@@ -65,7 +65,7 @@ export function Navbar() {
           href="/"
           className="group flex shrink-0 items-center gap-3"
         >
-          <span className="relative h-11 w-11 shrink-0 transition duration-300 group-hover:-rotate-3">
+          <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full transition duration-300 group-hover:-rotate-3">
             <Image
               src="/images/brand/seal.png"
               alt=""

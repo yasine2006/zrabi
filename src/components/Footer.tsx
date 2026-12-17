@@ -26,7 +26,7 @@ export function Footer() {
         <div className="grid gap-12 lg:grid-cols-[1.3fr_0.7fr_0.7fr_1fr]">
           <div>
             <Link href="/" className="flex items-center gap-3">
-              <span className="relative h-11 w-11 shrink-0">
+              <span className="relative h-11 w-11 shrink-0 overflow-hidden rounded-full">
                 <Image
                   src="/images/brand/seal.png"
                   alt=""
